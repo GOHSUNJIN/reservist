@@ -47,6 +47,26 @@ const AdminMgmtHandlers = {
     this._log('admin', 'admin.added', { target_name: npAdminName.trim() });
   },
 
+  askRoleChange:    function(id, to) { return () => this.setState({confirmRoleChange:{id,to},confirmDeactivateAdminId:null}); },
+  cancelRoleChange: function() { this.setState({confirmRoleChange:null}); },
+  confirmRoleChange: async function() {
+    const c=this.state.confirmRoleChange; if(!c) return;
+    if(!this.state.isMaster){this._toast('Access denied.','error');this.setState({confirmRoleChange:null});return;}
+    const admin=(this.state.adminsList||[]).find(a=>a.id===c.id);
+    this.setState({confirmRoleChange:null});
+    if(!this.state.demo){
+      const {error}=await DB.personnel.setAdminRole(c.id,c.to).catch(e=>({error:e}));
+      if(error){
+        const msg=String(error.message||'');
+        this._toast(/function|schema cache|does not exist/i.test(msg)?'Run the latest database update first.':(msg||'Could not change the role. Try again.'),'error');
+        return;
+      }
+    }
+    this.setState(s=>({adminsList:s.adminsList.map(a=>a.id===c.id?{...a,role:c.to}:a)}));
+    this._toast(c.to==='master'?(admin?.name||'Admin')+' is now a Master.':(admin?.name||'Master')+' is now an admin.');
+    this._log('admin', c.to==='master'?'admin.made_master':'admin.removed_master', { target_id: c.id, target_name: admin?.name||'' });
+  },
+
   askDeactivateAdmin:    function(id) { return () => this.setState({confirmDeactivateAdminId:id}); },
   cancelDeactivateAdmin: function() { this.setState({confirmDeactivateAdminId:null}); },
 

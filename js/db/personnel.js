@@ -111,6 +111,12 @@ const DB_Personnel = {
     return data || [];
   },
 
+  // Masters only: make an admin a Master, or a Master an admin (server keeps at least one Master)
+  async setAdminRole(personnelId, role) {
+    const { error } = await _db.rpc('set_admin_role', { p_target: personnelId, p_role: role });
+    return { error };
+  },
+
   async demoteToReservist(personnelId) {
     const { error } = await _db.from('personnel')
       .update({ role: 'reservist', batch_id: null })

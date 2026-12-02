@@ -277,6 +277,9 @@ const AdminPeople = {
       isMaster:s.isMaster,
       addAdminOpen:s.addAdminOpen, toggleAddAdmin:self.toggleAddAdmin,
       promoteAdminOpen:s.promoteAdminOpen, togglePromoteAdmin:self.togglePromoteAdmin,
+      mastersCount:(s.adminsList||[]).filter(a=>a.role==='master').length,
+      showSingleMasterNote:!!s.isMaster&&(s.adminsList||[]).filter(a=>a.role==='master').length<2,
+      cancelRoleChange:self.cancelRoleChange, confirmRoleChange:self.confirmRoleChange,
       adminsList:(s.adminsList||[]).map(a=>{
         const av=s.avatars[a.id]||'';
         return {
@@ -295,6 +298,14 @@ const AdminPeople = {
           onCopyContact:self.copyContact(a.contact||''),
           canDeactivate:s.isMaster&&a.id!==s.currentUserId&&a.role!=='master',
           canResetPw:s.isMaster&&a.id!==s.currentUserId,
+          hasActions:!!s.isMaster&&a.id!==s.currentUserId,
+          canMakeMaster:!!s.isMaster&&a.role==='admin',
+          canRemoveMaster:!!s.isMaster&&a.role==='master'&&a.id!==s.currentUserId&&(s.adminsList||[]).filter(x=>x.role==='master').length>1,
+          onMakeMaster:self.askRoleChange(a.id,'master'),
+          onRemoveMaster:self.askRoleChange(a.id,'admin'),
+          isConfirmingRole:!!(s.confirmRoleChange&&s.confirmRoleChange.id===a.id),
+          roleConfirmText:s.confirmRoleChange&&s.confirmRoleChange.id===a.id?(s.confirmRoleChange.to==='master'?'Make '+a.name+' a Master? Masters can add and remove admins.':'Remove the Master role from '+a.name+'?'):'',
+          roleConfirmLabel:s.confirmRoleChange&&s.confirmRoleChange.to==='master'?'Make Master':'Remove Master',
           onAskDeactivate:self.askDeactivateAdmin(a.id),
           onResetAdminPw:s.isMaster&&a.id!==s.currentUserId?self.openResetPw(a.id):null,
           isConfirming:s.confirmDeactivateAdminId===a.id,
