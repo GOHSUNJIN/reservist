@@ -72,6 +72,53 @@ CREATE TRIGGER last_master_guard BEFORE UPDATE OR DELETE ON public.personnel
   FOR EACH ROW EXECUTE FUNCTION app_private.last_master_guard();
 REVOKE ALL ON FUNCTION app_private.last_master_guard() FROM PUBLIC;
 
--- @@SECTION_4@@
+-- ===========================================================================
+-- 4. Public holidays refill themselves
+-- ===========================================================================
+-- The nightly auto-absent job already skips app_private.public_holidays, but the
+-- list stopped at 2027. Admin browsers now add newly published holidays (from a
+-- public holiday feed) once a day, and anyone signed in can read the list.
+CREATE OR REPLACE FUNCTION public.list_public_holidays(p_from date, p_to date)
+RETURNS TABLE (day date, name text) LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT h.date, h.name FROM app_private.public_holidays h
+  WHERE h.date BETWEEN p_from AND p_to ORDER BY h.date
+$$;
+REVOKE ALL ON FUNCTION public.list_public_holidays(date, date) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.list_public_holidays(date, date) TO authenticated;
+
+-- Insert-only: never changes or removes a date already in the list.
+-- A holiday on a Sunday also adds the Monday after it, as MOM does.
+CREATE OR REPLACE FUNCTION public.add_public_holidays(p_days jsonb)
+RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_role text := app_private.me_role(); v_today date := app_private.sg_today();
+        e jsonb; v_d date; v_name text; v_n integer := 0; v_c integer;
+BEGIN
+  IF v_role IS NULL OR v_role NOT IN ('admin', 'master') THEN
+    RAISE EXCEPTION 'Only supervisors can add holidays.' USING ERRCODE = '42501';
+  END IF;
+  IF jsonb_typeof(p_days) <> 'array' OR jsonb_array_length(p_days) > 80 THEN
+    RAISE EXCEPTION 'Send a list of up to 80 holidays.' USING ERRCODE = '22023';
+  END IF;
+  FOR e IN SELECT * FROM jsonb_array_elements(p_days) LOOP
+    BEGIN
+      v_d := (e ->> 'date')::date;
+    EXCEPTION WHEN others THEN CONTINUE;
+    END;
+    v_name := left(btrim(coalesce(e ->> 'name', '')), 60);
+    IF v_d IS NULL OR v_name = '' OR v_d < v_today - 31 OR v_d > v_today + 1100 THEN CONTINUE; END IF;
+    INSERT INTO app_private.public_holidays (date, name) VALUES (v_d, v_name) ON CONFLICT (date) DO NOTHING;
+    GET DIAGNOSTICS v_c = ROW_COUNT; v_n := v_n + v_c;
+    IF EXTRACT(ISODOW FROM v_d) = 7 THEN
+      INSERT INTO app_private.public_holidays (date, name) VALUES (v_d + 1, left(v_name || ' (observed)', 60))
+      ON CONFLICT (date) DO NOTHING;
+      GET DIAGNOSTICS v_c = ROW_COUNT; v_n := v_n + v_c;
+    END IF;
+  END LOOP;
+  RETURN v_n;
+END $$;
+REVOKE ALL ON FUNCTION public.add_public_holidays(jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.add_public_holidays(jsonb) TO authenticated;
+
+-- @@SECTION_5@@
 
 COMMIT;

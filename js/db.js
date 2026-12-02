@@ -9,4 +9,5 @@ const DB = {
   signupRequests:DB_Signups,
   realtime:      DB_Realtime,
   audit:         DB_Audit,
+  system:        DB_System,
 };

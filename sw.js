@@ -1,4 +1,4 @@
-const CACHE = 'ops-v66';
+const CACHE = 'ops-v67';
 const APP_ASSETS = [
   './',
   './index.html',
@@ -22,6 +22,7 @@ const APP_ASSETS = [
   './js/db/signups.js',
   './js/db/storage.js',
   './js/db/audit.js',
+  './js/db/system.js',
   './js/handlers/auth.js',
   './js/handlers/init.js',
   './js/handlers/batch.js',
@@ -35,6 +36,7 @@ const APP_ASSETS = [
   './js/handlers/admin_mgmt.js',
   './js/handlers/misc.js',
   './js/handlers/export.js',
+  './js/handlers/upkeep.js',
   './js/builders/auth.js',
   './js/builders/nav.js',
   './js/builders/checkin.js',

@@ -1,0 +1,16 @@
+// ── Upkeep: holidays, photo clean-up, backups, health ───────────────────────
+// Server functions come from scripts/sql/2026-12-02_10_self_maintaining.sql.
+// Every call fails quietly if that update has not been run yet.
+const DB_System = {
+  async listHolidays(from, to) {
+    const { data, error } = await _db.rpc('list_public_holidays', { p_from: from, p_to: to });
+    if (error) throw error;
+    return data || [];
+  },
+
+  async addHolidays(days) {
+    const { data, error } = await _db.rpc('add_public_holidays', { p_days: days });
+    if (error) throw error;
+    return data || 0;
+  },
+};

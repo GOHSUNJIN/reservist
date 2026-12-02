@@ -80,6 +80,7 @@ const Utils = {
   },
   holidayName(d){ return this.SG_HOLIDAYS[this.dateKey(d)]||null; },
 
+  _phFeed:{}, // holidays read from the public feed this session (admins copy them to the database)
   async loadHolidays(...years){
     const TTL=30*24*60*60*1000; // 30 days
     for(const year of years){
@@ -88,7 +89,7 @@ const Utils = {
         const raw=localStorage.getItem(key);
         if(raw){
           const {data,ts}=JSON.parse(raw);
-          if(Date.now()-ts<TTL){ Object.assign(this.SG_HOLIDAYS,data); continue; }
+          if(Date.now()-ts<TTL){ Object.assign(this.SG_HOLIDAYS,data); Object.assign(this._phFeed,data); continue; }
         }
       }catch{}
       try{
@@ -98,6 +99,7 @@ const Utils = {
         const data={};
         for(const h of list) data[h.date]=h.localName||h.name;
         Object.assign(this.SG_HOLIDAYS,data);
+        Object.assign(this._phFeed,data);
         localStorage.setItem(key,JSON.stringify({data,ts:Date.now()}));
       }catch{}
     }

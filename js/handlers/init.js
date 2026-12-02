@@ -3,7 +3,7 @@ const InitHandlers = {
 
   _init: async function() {
     const y = new Date().getFullYear();
-    Utils.loadHolidays(y-1, y, y+1, y+2).catch(()=>{});
+    Utils._phLoad = Utils.loadHolidays(y-1, y, y+1, y+2).catch(()=>{});
     const [batches, user] = await Promise.all([
       DB.batches.list().catch(()=>[]),
       DB.auth.session(),
@@ -115,6 +115,8 @@ const InitHandlers = {
       batches = await this._ensureLiveBatch(batches, null, dept);
       batches = await this._ensureForwardBatches(batches, 8, dept);
     }
+    this._loadDbHolidays();
+    if(role==='admin') this._adminUpkeep();
 
     const liveIdx = batches.findIndex(b=>b.is_live);
     const activeBatchIdx = liveIdx>=0?liveIdx:0;
