@@ -135,6 +135,14 @@
         <div style="text-align:center;margin-top:14px;">
           <button class="hit44" onClick="{{ openForgotPassword }}" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline;padding:0;">Forgot Password?</button>
         </div>
+        <div style="margin-top:22px;padding-top:18px;border-top:1px solid #e3e6ec;">
+          <div style="font-size:13px;font-weight:600;color:var(--ink-2);text-align:center;margin-bottom:10px;">Just Looking? Try a Demo</div>
+          <div style="display:flex;gap:10px;">
+            <button class="b-md" type="button" onClick="{{ demoReservist }}" style="-webkit-appearance:none;flex:1;min-height:44px;padding:12px;background:#fff;color:var(--ink);border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;">Reservist View</button>
+            <button class="b-md" type="button" onClick="{{ demoAdmin }}" style="-webkit-appearance:none;flex:1;min-height:44px;padding:12px;background:#fff;color:var(--ink);border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:14px;font-weight:600;cursor:pointer;">Supervisor View</button>
+          </div>
+          <div style="font-size:12px;color:var(--muted);text-align:center;margin-top:8px;">Sample data only. Nothing you do in the demo is saved.</div>
+        </div>
         <sc-if value="{{ forgotPasswordOpen }}" hint-placeholder-val="">
         <div style="background:#f6f8fa;border:1px solid #e3e6ec;border-radius:var(--r-lg);padding:14px 15px;margin-top:14px;">
           <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">

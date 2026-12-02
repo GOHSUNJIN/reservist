@@ -102,7 +102,7 @@ const BriefingsBuilders = {
     const showBriefTransport=!!briefTransport;
     return {
       myShiftTitle:activeRole.title, infoShiftWindow:isLnf?activeRole.window:(_isInfoDinner?'1400 to 2100, Dinner 1800 to 1930':'0900 to 1800, Lunch 1200 to 1330'), myShiftItems:activeRole.items, myShiftNote:'',
-      briefLocation:(this.props.hqName||'Bedok DHQ')+' Canteen',
+      briefLocation:(this.state.demo?'HQ':(this.props.hqName||'Bedok DHQ'))+' Canteen',
       briefDays:isLnf?'Monday to Saturday':'Monday to Friday',
       briefAttire:'Civilian',
       briefAttireRowBorder:showBriefTransport?'1px solid #f2f4f7':'none',
