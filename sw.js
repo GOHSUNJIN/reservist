@@ -71,7 +71,7 @@ self.addEventListener('fetch', e => {
 
   // Network-first for HTML - always serve the latest index so config changes
   // (coordinates, props) take effect immediately without needing a hard refresh
-  if (url.pathname === '/' || url.pathname.endsWith('.html')) {
+  if (url.pathname === '/' || url.pathname === '/demo' || url.pathname.endsWith('.html')) {
     e.respondWith(
       fetch(e.request)
         .then(res => {

@@ -6,6 +6,11 @@
       "source": "/%EF%BF%BD",
       "destination": "/",
       "permanent": false
+    },
+    {
+      "source": "/demo/",
+      "destination": "/demo",
+      "permanent": false
     }
   ],
   "headers": [
@@ -33,6 +38,12 @@
           "value": "geolocation=(self)"
         }
       ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/demo",
+      "destination": "/index.html"
     }
   ]
 }
