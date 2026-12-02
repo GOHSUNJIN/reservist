@@ -20,8 +20,9 @@ const UpkeepHandlers = {
     try { last = localStorage.getItem('upkeep_day'); } catch {}
     if(last === today || this.state.demo) return;
     try { localStorage.setItem('upkeep_day', today); } catch {}
-    setTimeout(()=>{
-      this._syncHolidays().catch(()=>{});
+    setTimeout(async ()=>{
+      await this._syncHolidays().catch(()=>{});
+      await this._cleanupPhotos().catch(()=>{});
     }, 4000);
   },
 
@@ -34,5 +35,17 @@ const UpkeepHandlers = {
       .slice(0, 80);
     if(!days.length) return 0;
     return DB.system.addHolidays(days);
+  },
+
+  // Photos of reservists who left more than 30 days ago
+  _cleanupPhotos: async function() {
+    const stale = await DB.system.stalePhotoIds();
+    if(!stale.length) return 0;
+    const existing = await DB.storage.listAvatarIds();
+    const toDelete = stale.filter(id => existing.has(id));
+    if(!toDelete.length) return 0;
+    const n = await DB.storage.removeAvatars(toDelete);
+    if(n) this._log('admin', 'photos.cleaned', { target_name: n + ' old photos removed' });
+    return n;
   },
 };

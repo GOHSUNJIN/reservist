@@ -119,6 +119,26 @@ END $$;
 REVOKE ALL ON FUNCTION public.add_public_holidays(jsonb) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.add_public_holidays(jsonb) TO authenticated;
 
--- @@SECTION_5@@
+-- ===========================================================================
+-- 5. Photo clean-up
+-- ===========================================================================
+-- Reservists whose cycle dekitted more than 30 days ago and who are no longer
+-- active. Admin browsers delete these photos once a day (storage files can only
+-- be deleted through the storage API, not from SQL). Admins only see their own
+-- department; Masters see all.
+CREATE OR REPLACE FUNCTION public.stale_photo_ids()
+RETURNS SETOF text LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
+  SELECT p.id::text FROM public.personnel p
+  LEFT JOIN public.batches b ON b.id = p.batch_id
+  WHERE coalesce(p.role::text, 'reservist') = 'reservist' AND NOT p.is_active
+    AND coalesce(b.dekit_date, (p.deactivated_at AT TIME ZONE 'Asia/Singapore')::date, p.created_at::date)
+        < app_private.sg_today() - 30
+    AND app_private.can_manage_person(p.id)
+  LIMIT 2000
+$$;
+REVOKE ALL ON FUNCTION public.stale_photo_ids() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.stale_photo_ids() TO authenticated;
+
+-- @@SECTION_8@@
 
 COMMIT;

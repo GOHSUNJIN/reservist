@@ -13,4 +13,10 @@ const DB_System = {
     if (error) throw error;
     return data || 0;
   },
+
+  async stalePhotoIds() {
+    const { data, error } = await _db.rpc('stale_photo_ids');
+    if (error) throw error;
+    return (data || []).map(r => typeof r === 'string' ? r : (r.stale_photo_ids || Object.values(r)[0]));
+  },
 };
