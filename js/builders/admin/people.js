@@ -305,6 +305,34 @@ const AdminPeople = {
           backupBtnLabel:s.backupDownloading?'Preparing…':'Download Backup',
         };
       })(),
+      openInfoSettings:self.openInfoSettings, closeInfoSettings:self.closeInfoSettings,
+      infoSettingsOpen:!!s.infoSettingsOpen, saveInfoSettings:self.saveInfoSettings,
+      infoSaveLabel:s.infoSaving?'Saving…':'Save', infoSaving:!!s.infoSaving,
+      infoUseMyLocation:self.infoUseMyLocation, infoLocateLabel:s.infoLocating?'Locating…':'Use My Location',
+      infoDeptLabel:Utils.deptLabel(self._myDept()),
+      ...(()=>{
+        const f=s.infoForm||{};
+        const mk=(key,label,hint,opts={})=>({key,label,hint,value:f[key]||'',onInput:self.onInfoField(key),multiline:!!opts.multiline,notMultiline:!opts.multiline,placeholder:opts.placeholder||'',inputmode:opts.inputmode||'text'});
+        return {
+          infoFieldsBrief:[
+            mk('role_title','Role title','Shown at the top of the Info tab.',{placeholder:'Ops Security'}),
+            mk('shift_window','Shift times','Leave blank to show the times from Phase Timings.',{placeholder:'0900 to 1800, Lunch 1200 to 1330'}),
+            mk('report_location','Reporting location','',{placeholder:'Bedok DHQ Canteen'}),
+            mk('report_days','Reporting days','',{placeholder:'Monday to Friday'}),
+            mk('attire','Attire','',{placeholder:'Civilian'}),
+            mk('transport','Transport','Optional. Shown under attire.',{placeholder:'e.g. 5 min walk from Bedok MRT Exit B'}),
+            mk('group_chat_link','Group chat link','WhatsApp or Telegram invite link. Shows a Message Group Chat button.',{placeholder:'https://chat.whatsapp.com/…',inputmode:'url'}),
+            mk('duties','Duties','One per line.',{multiline:true}),
+            mk('dekit_steps','Dekit day steps','One per line.',{multiline:true}),
+          ],
+          infoFieldsHq:[
+            mk('hq_name','HQ name','Used in check-in messages.',{placeholder:'Bedok DHQ'}),
+            mk('hq_lat','Latitude','',{placeholder:'1.332572',inputmode:'decimal'}),
+            mk('hq_lon','Longitude','',{placeholder:'103.937189',inputmode:'decimal'}),
+            mk('hq_range_m','Check-in range (m)','How close reservists must be to check in. 50 to 2000.',{placeholder:'250',inputmode:'numeric'}),
+          ],
+        };
+      })(),
       mastersCount:(s.adminsList||[]).filter(a=>a.role==='master').length,
       showSingleMasterNote:!!s.isMaster&&(s.adminsList||[]).filter(a=>a.role==='master').length<2,
       cancelRoleChange:self.cancelRoleChange, confirmRoleChange:self.confirmRoleChange,

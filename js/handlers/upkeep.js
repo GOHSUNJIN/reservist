@@ -80,4 +80,70 @@ const UpkeepHandlers = {
       this.setState({ backupDownloading: false });
     }
   },
+
+  // ── Department settings (Info tab content, HQ and group chat) ─────────────
+  // Blank values fall back to the built-in text in the builders.
+  _ds: function(key, dept) {
+    const row = (this.state.deptSettings || {})[dept || this._myDept()];
+    if(!row) return null;
+    const v = row[key];
+    if(v === null || v === undefined || v === '') return null;
+    if(Array.isArray(v) && !v.length) return null;
+    return v;
+  },
+
+  _loadDeptSettings: async function() {
+    try {
+      const rows = await DB.system.deptSettings();
+      const map = {};
+      for(const r of rows) map[r.department] = r;
+      this.setState({ deptSettings: map });
+    } catch {}
+  },
+
+  openInfoSettings: function() {
+    const dept = this._myDept();
+    const r = (this.state.deptSettings || {})[dept] || {};
+    const f = (k) => (r[k] === null || r[k] === undefined) ? '' : String(r[k]);
+    this.setState({ infoSettingsOpen: true, infoSaving: false, infoForm: {
+      role_title: f('role_title'), report_location: f('report_location'), report_days: f('report_days'),
+      shift_window: f('shift_window'), attire: f('attire'), transport: f('transport'),
+      group_chat_link: f('group_chat_link'),
+      duties: (Array.isArray(r.duties) ? r.duties : []).join('\n'),
+      dekit_steps: (Array.isArray(r.dekit_steps) ? r.dekit_steps : []).join('\n'),
+      hq_name: f('hq_name'), hq_lat: f('hq_lat'), hq_lon: f('hq_lon'), hq_range_m: f('hq_range_m'),
+    }});
+  },
+  closeInfoSettings: function() { this.setState({ infoSettingsOpen: false }); },
+  onInfoField: function(key) { return (e) => { const v = e.target.value; this.setState(s => ({ infoForm: { ...s.infoForm, [key]: v } })); }; },
+
+  infoUseMyLocation: function() {
+    if(!navigator.geolocation){ this._toast('Location is not available on this device.', 'error'); return; }
+    this.setState({ infoLocating: true });
+    navigator.geolocation.getCurrentPosition(pos => {
+      this.setState(s => ({ infoLocating: false, infoForm: { ...s.infoForm,
+        hq_lat: pos.coords.latitude.toFixed(6), hq_lon: pos.coords.longitude.toFixed(6) } }));
+      this._toast('Location filled in. Save to use it for check-in.');
+    }, () => { this.setState({ infoLocating: false }); this._toast('Could not get your location. Allow location access and try again.', 'error'); },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  },
+
+  saveInfoSettings: async function() {
+    if(this.state.infoSaving) return;
+    const f = this.state.infoForm || {};
+    const lines = (t) => String(t || '').split('\n').map(x => x.trim()).filter(Boolean);
+    const payload = { ...f, duties: lines(f.duties), dekit_steps: lines(f.dekit_steps) };
+    const dept = this._myDept();
+    this.setState({ infoSaving: true });
+    try {
+      if(!this.state.demo) await DB.system.saveDeptSettings(dept, payload);
+      await this._loadDeptSettings();
+      this.setState({ infoSettingsOpen: false, infoSaving: false });
+      this._toast('Info and location saved for ' + Utils.deptLabel(dept) + '.');
+    } catch(e) {
+      const msg = String(e && e.message || '');
+      this.setState({ infoSaving: false });
+      this._toast(/function|schema cache|does not exist/i.test(msg) ? 'Run the latest database update first.' : (msg || 'Could not save. Try again.'), 'error');
+    }
+  },
 };

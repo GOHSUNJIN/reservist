@@ -61,9 +61,9 @@ const CheckinHandlers = {
     );
   },
 
-  _hqLat:   function() { return parseFloat(this.props.hqLat)||1.332572; },
-  _hqLon:   function() { return parseFloat(this.props.hqLon)||103.937189; },
-  _maxDist: function() { return parseInt(this.props.hqRange)||250; },
+  _hqLat:   function() { return parseFloat(this._ds('hq_lat'))||parseFloat(this.props.hqLat)||1.332572; },
+  _hqLon:   function() { return parseFloat(this._ds('hq_lon'))||parseFloat(this.props.hqLon)||103.937189; },
+  _maxDist: function() { return parseInt(this._ds('hq_range_m'))||parseInt(this.props.hqRange)||250; },
 
   // Computes the great-circle distance in metres between two GPS coordinates.
   _haversine: function(lat1,lon1,lat2,lon2) {

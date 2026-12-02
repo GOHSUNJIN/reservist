@@ -137,6 +137,7 @@ const makeInitialState = () => ({
   npAdminName: '', npAdminContact: '', npAdminPassword: '', showNpAdminPw: false,
   addAdminOpen: false, confirmDeactivateAdminId: null, confirmRoleChange: null,
   systemStatus: null, systemStatusMissing: false, backupDownloading: false,
+  deptSettings: {}, infoSettingsOpen: false, infoForm: {}, infoSaving: false, infoLocating: false,
   promoteAdminOpen: false,
   promoteAdminId: '', promoteAdminName: '', promoteAdminContact: '',
   confirmPromoteAdminId: null, promoteSearch: '',

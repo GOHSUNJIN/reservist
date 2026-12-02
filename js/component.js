@@ -146,7 +146,7 @@ class AppComponent extends DCLogic {
     const s=this.state;
     const accent=this.props.accent||PAL.blue;
     const orgName=this.props.orgName||'ReservistGO';
-    const hqName=s.demo?'HQ':(this.props.hqName||'Bedok DHQ');
+    const hqName=s.demo?'HQ':(this._ds('hq_name')||this.props.hqName||'Bedok DHQ');
     return {
       accent, orgName, hqName,
       bgOuter:'#cdd2da',

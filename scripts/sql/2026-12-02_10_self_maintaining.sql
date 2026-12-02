@@ -304,6 +304,92 @@ GRANT EXECUTE ON FUNCTION public.latest_backup() TO authenticated;
 -- First backup now
 SELECT app_private.take_backup();
 
--- @@SECTION_7@@
+-- ===========================================================================
+-- 7. Info tab content and HQ location, editable per department
+-- ===========================================================================
+-- Admins edit their own department (People > Team > Info & Location);
+-- Masters edit any. Blank fields fall back to the app's built-in text.
+CREATE TABLE IF NOT EXISTS public.department_settings (
+  department     public.department_type PRIMARY KEY,
+  hq_name        text,
+  hq_lat         double precision,
+  hq_lon         double precision,
+  hq_range_m     int,
+  report_location text,
+  report_days    text,
+  shift_window   text,
+  attire         text,
+  transport      text,
+  group_chat_link text,
+  role_title     text,
+  duties         jsonb NOT NULL DEFAULT '[]'::jsonb,
+  dekit_steps    jsonb NOT NULL DEFAULT '[]'::jsonb,
+  updated_at     timestamptz,
+  updated_by     text
+);
+ALTER TABLE public.department_settings ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS department_settings_read ON public.department_settings;
+CREATE POLICY department_settings_read ON public.department_settings FOR SELECT TO authenticated USING (true);
+REVOKE INSERT, UPDATE, DELETE ON public.department_settings FROM anon, authenticated;
+GRANT SELECT ON public.department_settings TO authenticated;
+
+-- Today's built-in text, so nothing changes until an admin edits it
+INSERT INTO public.department_settings (department, hq_name, hq_lat, hq_lon, hq_range_m, report_location, report_days, shift_window, attire, role_title, duties, dekit_steps)
+VALUES
+  ('ops_security', 'Bedok DHQ', 1.332572, 103.937189, 250, 'Bedok DHQ Canteen', 'Monday to Friday', NULL, 'Civilian', 'Ops Security',
+   '["Escort contractors when required.","Check signages at designated spots.","Assist with Red Teaming exercises if needed."]',
+   '["Confirm your meal allowance entitlement count with the Manpower Officer.","Bring hardcopies of any MCs taken.","Update the Manpower Officer in charge once all PNSmen have arrived."]'),
+  ('cas', 'Bedok DHQ', 1.332572, 103.937189, 250, 'Bedok DHQ Canteen', 'Monday to Friday', NULL, 'Civilian', 'Crime Prevention',
+   '["Escort contractors when required.","Check signages at designated spots.","Assist with Red Teaming exercises if needed."]',
+   '["Confirm your meal allowance entitlement count with the Manpower Officer.","Bring hardcopies of any MCs taken.","Update the Manpower Officer in charge once all PNSmen have arrived."]'),
+  ('lnf', 'Bedok DHQ', 1.332572, 103.937189, 250, 'Bedok DHQ Canteen', 'Monday to Saturday', '0900 to 1700, Mon to Sat', 'Civilian', 'Logistics and Finance',
+   '["Escort contractors to and from the office.","During events, assist with deployments, refreshments and milk runs.","Assist NSFs with moving items from place to place when needed.","Collect and return keys in the L&F office."]',
+   '["Confirm your meal allowance entitlement count with the Manpower Officer.","Bring hardcopies of any MCs taken.","Update the Manpower Officer in charge once all PNSmen have arrived."]')
+ON CONFLICT (department) DO NOTHING;
+
+CREATE OR REPLACE FUNCTION public.save_department_settings(p_dept text, p jsonb)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_lat double precision; v_lon double precision; v_range int; v_link text;
+BEGIN
+  IF NOT app_private.is_valid_dept(p_dept) OR NOT app_private.can_manage_dept(p_dept) THEN
+    RAISE EXCEPTION 'You can only edit your own department.' USING ERRCODE = '42501';
+  END IF;
+  v_lat := nullif(p ->> 'hq_lat', '')::double precision;
+  v_lon := nullif(p ->> 'hq_lon', '')::double precision;
+  v_range := nullif(p ->> 'hq_range_m', '')::int;
+  v_link := nullif(btrim(coalesce(p ->> 'group_chat_link', '')), '');
+  IF v_lat IS NOT NULL AND (v_lat < 1.15 OR v_lat > 1.48) THEN RAISE EXCEPTION 'Latitude must be in Singapore (1.15 to 1.48).' USING ERRCODE = '22023'; END IF;
+  IF v_lon IS NOT NULL AND (v_lon < 103.6 OR v_lon > 104.1) THEN RAISE EXCEPTION 'Longitude must be in Singapore (103.6 to 104.1).' USING ERRCODE = '22023'; END IF;
+  IF v_range IS NOT NULL AND (v_range < 50 OR v_range > 2000) THEN RAISE EXCEPTION 'Check-in range must be 50 to 2000 m.' USING ERRCODE = '22023'; END IF;
+  IF v_link IS NOT NULL AND v_link !~ '^https://(chat\.whatsapp\.com|wa\.me|api\.whatsapp\.com|t\.me)/' THEN
+    RAISE EXCEPTION 'Group chat link must be a WhatsApp or Telegram link starting with https://.' USING ERRCODE = '22023';
+  END IF;
+  IF jsonb_typeof(coalesce(p -> 'duties', '[]')) <> 'array' OR jsonb_typeof(coalesce(p -> 'dekit_steps', '[]')) <> 'array'
+     OR jsonb_array_length(coalesce(p -> 'duties', '[]')) > 12 OR jsonb_array_length(coalesce(p -> 'dekit_steps', '[]')) > 12 THEN
+    RAISE EXCEPTION 'Duties and dekit steps: up to 12 lines each.' USING ERRCODE = '22023';
+  END IF;
+  INSERT INTO public.department_settings AS d (department) VALUES (p_dept::public.department_type) ON CONFLICT (department) DO NOTHING;
+  UPDATE public.department_settings SET
+    hq_name         = left(nullif(btrim(coalesce(p ->> 'hq_name', '')), ''), 60),
+    hq_lat          = v_lat,
+    hq_lon          = v_lon,
+    hq_range_m      = v_range,
+    report_location = left(nullif(btrim(coalesce(p ->> 'report_location', '')), ''), 120),
+    report_days     = left(nullif(btrim(coalesce(p ->> 'report_days', '')), ''), 80),
+    shift_window    = left(nullif(btrim(coalesce(p ->> 'shift_window', '')), ''), 120),
+    attire          = left(nullif(btrim(coalesce(p ->> 'attire', '')), ''), 80),
+    transport       = left(nullif(btrim(coalesce(p ->> 'transport', '')), ''), 200),
+    group_chat_link = left(v_link, 300),
+    role_title      = left(nullif(btrim(coalesce(p ->> 'role_title', '')), ''), 60),
+    duties          = (SELECT coalesce(jsonb_agg(left(btrim(x), 200)), '[]') FROM jsonb_array_elements_text(coalesce(p -> 'duties', '[]')) x WHERE btrim(x) <> ''),
+    dekit_steps     = (SELECT coalesce(jsonb_agg(left(btrim(x), 200)), '[]') FROM jsonb_array_elements_text(coalesce(p -> 'dekit_steps', '[]')) x WHERE btrim(x) <> ''),
+    updated_at      = now(),
+    updated_by      = (SELECT x.name FROM public.personnel x WHERE x.id = app_private.me_pid())
+  WHERE department = p_dept::public.department_type;
+  PERFORM app_private.write_change('department_settings', 'update', p_dept, NULL, NULL, p || jsonb_build_object('department', p_dept));
+END $$;
+REVOKE ALL ON FUNCTION public.save_department_settings(text, jsonb) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.save_department_settings(text, jsonb) TO authenticated;
+
 
 COMMIT;

@@ -31,4 +31,15 @@ const DB_System = {
     if (error) throw error;
     return data || null;
   },
+
+  async deptSettings() {
+    const { data, error } = await _db.from('department_settings').select('*');
+    if (error) throw error;
+    return data || [];
+  },
+
+  async saveDeptSettings(dept, settings) {
+    const { error } = await _db.rpc('save_department_settings', { p_dept: dept, p: settings });
+    if (error) throw error;
+  },
 };

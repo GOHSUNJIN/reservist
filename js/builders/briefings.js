@@ -9,7 +9,9 @@ const BriefingsBuilders = {
     const OFFICE_ROLE={title:'Ops Security',window:'0900 to 1800, Lunch 1200 to 1400',items:['Escort contractors when required.','Check signages at designated spots.','Assist with Red Teaming exercises if needed.']};
     const LNF_ROLE={title:'Logistics and Finance',window:'0900 to 1700, Mon to Sat',items:['Escort contractors to and from the office.','During events, assist with deployments, refreshments and milk runs.','Assist NSFs with moving items from place to place when needed.','Collect and return keys in the L&F office.']};
     const isLnf=this._myDept()==='lnf';
-    const activeRole=isLnf?LNF_ROLE:OFFICE_ROLE;
+    const _baseRole=isLnf?LNF_ROLE:OFFICE_ROLE;
+    const _duties=this._ds('duties');
+    const activeRole={title:this._ds('role_title')||_baseRole.title, window:_baseRole.window, items:(Array.isArray(_duties)&&_duties.length)?_duties:_baseRole.items};
     const _bTimings=(this._myDept()==='ops_security')?(me?.phase_timings||Utils.effectiveTimings(myBatch)):null;
     const _isInfoDinner=_bTimings?Utils.isBreakDinner(_bTimings):false;
     const briefTab=s.briefTab||'info';
@@ -17,7 +19,7 @@ const BriefingsBuilders = {
       ...t, onClick:this.setBriefTab(t.key),
       style:`flex:1;padding:8px 4px;border:none;border-radius:var(--r-sm);font-size:var(--fs-small);font-weight:600;cursor:pointer;transition:all .15s;${briefTab===t.key?'background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(20,30,50,.1);':'background:transparent;color:var(--ink-2);'}`,
     }));
-    const waGroupUrl=this.props.waGroupLink||'';
+    const waGroupUrl=this._ds('group_chat_link')||this.props.waGroupLink||'';
     // Meal stats — merge today's live attendance over stale history / backfill
     const today=Utils.dateKey(this.baseDate());
     const bStart=myBatch?.start_date||'';
@@ -98,21 +100,21 @@ const BriefingsBuilders = {
       showInfoDekitCountdown=true;
     }
     // Transport
-    const briefTransport=this.props.hqTransport||'';
+    const briefTransport=this._ds('transport')||this.props.hqTransport||'';
     const showBriefTransport=!!briefTransport;
     return {
-      myShiftTitle:activeRole.title, infoShiftWindow:isLnf?activeRole.window:(_isInfoDinner?'1400 to 2100, Dinner 1800 to 1930':'0900 to 1800, Lunch 1200 to 1330'), myShiftItems:activeRole.items, myShiftNote:'',
-      briefLocation:(this.state.demo?'HQ':(this.props.hqName||'Bedok DHQ'))+' Canteen',
-      briefDays:isLnf?'Monday to Saturday':'Monday to Friday',
-      briefAttire:'Civilian',
+      myShiftTitle:activeRole.title, infoShiftWindow:this._ds('shift_window')||(isLnf?activeRole.window:(_isInfoDinner?'1400 to 2100, Dinner 1800 to 1930':'0900 to 1800, Lunch 1200 to 1330')), myShiftItems:activeRole.items, myShiftNote:'',
+      briefLocation:this.state.demo?'HQ Canteen':(this._ds('report_location')||((this._ds('hq_name')||this.props.hqName||'Bedok DHQ')+' Canteen')),
+      briefDays:this._ds('report_days')||(isLnf?'Monday to Saturday':'Monday to Friday'),
+      briefAttire:this._ds('attire')||'Civilian',
       briefAttireRowBorder:showBriefTransport?'1px solid #f2f4f7':'none',
       briefTransport, showBriefTransport,
       mealPresent, mealMc, mealAbsent, mealTotalDays, mealEligibleDays, mealProgressPct, mealDayLabel, mealAllowanceLabel, mealDays, hasMealDays,
-      dekitItems:[
-        {n:'1',text:'Confirm your meal allowance entitlement count with the Manpower Officer.'},
-        {n:'2',text:'Bring hardcopies of any MCs taken.'},
-        {n:'3',text:'Update the Manpower Officer in charge once all PNSmen have arrived.'},
-      ],
+      dekitItems:((Array.isArray(this._ds('dekit_steps'))&&this._ds('dekit_steps').length)?this._ds('dekit_steps'):[
+        'Confirm your meal allowance entitlement count with the Manpower Officer.',
+        'Bring hardcopies of any MCs taken.',
+        'Update the Manpower Officer in charge once all PNSmen have arrived.',
+      ]).map((text,i)=>({n:String(i+1),text})),
       cycleDayLabel, cycleProgressPct, showCycleProgress,
       infoDekitCountdown, showInfoDekitCountdown,
       sickItems:[

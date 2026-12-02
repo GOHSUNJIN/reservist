@@ -116,6 +116,7 @@ const InitHandlers = {
       batches = await this._ensureForwardBatches(batches, 8, dept);
     }
     this._loadDbHolidays();
+    this._loadDeptSettings();
     if(role==='admin') this._adminUpkeep();
     if(isMaster) this._loadSystemStatus();
 
