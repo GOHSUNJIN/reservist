@@ -277,6 +277,34 @@ const AdminPeople = {
       isMaster:s.isMaster,
       addAdminOpen:s.addAdminOpen, toggleAddAdmin:self.toggleAddAdmin,
       promoteAdminOpen:s.promoteAdminOpen, togglePromoteAdmin:self.togglePromoteAdmin,
+      ...(()=>{
+        // App Health card (Masters): each row is ok or needs attention
+        const st=s.systemStatus, now=Date.now(), day=86400000;
+        const fmt=(iso)=>{ if(!iso) return ''; const d=new Date(iso); return Utils.fmtShort(d)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); };
+        const rows=[];
+        if(st){
+          const ping=st.last_ping?new Date(st.last_ping).getTime():0;
+          rows.push({label:'Keep-alive', value:ping?fmt(st.last_ping):'Never', ok:ping&&now-ping<2.5*day, hint:'Runs daily from Vercel so the free database never pauses.'});
+          const bk=st.last_backup?new Date(st.last_backup).getTime():0;
+          rows.push({label:'Last backup', value:bk?fmt(st.last_backup)+' · '+(st.backups||0)+' kept':'None yet', ok:bk&&now-bk<8.5*day, hint:'Taken weekly; the newest 8 are kept.'});
+          const hu=st.holidays_until?new Date(st.holidays_until+'T00:00:00').getTime():0;
+          rows.push({label:'Holidays known until', value:hu?Utils.fmtShort(new Date(st.holidays_until+'T00:00:00'))+' '+st.holidays_until.slice(0,4):'None', ok:hu&&hu-now>180*day, hint:'Filled in automatically when admins use the app.'});
+          const need=['auto-mark-absent','deactivate-expired-personnel','monthly-data-cleanup','weekly-backup'];
+          const have=Array.isArray(st.jobs)?st.jobs:null;
+          const missing=have?need.filter(j=>!have.includes(j)):[];
+          rows.push({label:'Nightly jobs', value:have===null?'Unknown':(missing.length?missing.length+' missing':'All 4 running'), ok:have!==null&&!missing.length, hint:missing.length?'Missing: '+missing.join(', '):'Auto-absent, end-of-cycle, monthly clean-up, weekly backup.'});
+          rows.push({label:'Masters', value:String(st.masters||0), ok:(st.masters||0)>=2, hint:'Keep at least 2 so admins can always be managed.'});
+        }
+        const health=rows.map(r=>({...r, dotColor:r.ok?PAL.green:PAL.amberSolid, valueColor:r.ok?PAL.ink:PAL.amberText}));
+        return {
+          showSystemHealth:!!s.isMaster&&(!!st||!!s.systemStatusMissing),
+          systemHealthRows:health,
+          systemHealthMissing:!!s.systemStatusMissing,
+          systemHealthAllOk:health.length>0&&health.every(r=>r.ok),
+          downloadBackup:self.downloadBackup,
+          backupBtnLabel:s.backupDownloading?'Preparing…':'Download Backup',
+        };
+      })(),
       mastersCount:(s.adminsList||[]).filter(a=>a.role==='master').length,
       showSingleMasterNote:!!s.isMaster&&(s.adminsList||[]).filter(a=>a.role==='master').length<2,
       cancelRoleChange:self.cancelRoleChange, confirmRoleChange:self.confirmRoleChange,

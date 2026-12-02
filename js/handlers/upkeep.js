@@ -48,4 +48,36 @@ const UpkeepHandlers = {
     if(n) this._log('admin', 'photos.cleaned', { target_name: n + ' old photos removed' });
     return n;
   },
+
+  // Masters: App Health card on People > Team
+  _loadSystemStatus: async function() {
+    try {
+      const st = await DB.system.status();
+      this.setState({ systemStatus: st, systemStatusMissing: false });
+    } catch(e) {
+      this.setState({ systemStatus: null, systemStatusMissing: true });
+    }
+  },
+
+  downloadBackup: async function() {
+    if(!this.state.isMaster || this.state.backupDownloading) return;
+    this.setState({ backupDownloading: true });
+    try {
+      const b = await DB.system.latestBackup();
+      if(!b){ this._toast('No backup yet. One is taken automatically within a day.', 'error'); return; }
+      const day = String(b.taken_at || '').slice(0, 10) || Utils.dateKey(new Date());
+      const blob = new Blob([JSON.stringify(b, null, 1)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'reservistgo-backup-' + day + '.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      this._toast('Backup downloaded. Keep it somewhere safe; it holds personal data.');
+      this._log('admin', 'backup.downloaded', { target_name: 'Backup ' + day });
+    } catch(e) {
+      this._toast('Could not download the backup. Try again.', 'error');
+    } finally {
+      this.setState({ backupDownloading: false });
+    }
+  },
 };

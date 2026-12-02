@@ -117,6 +117,7 @@ const InitHandlers = {
     }
     this._loadDbHolidays();
     if(role==='admin') this._adminUpkeep();
+    if(isMaster) this._loadSystemStatus();
 
     const liveIdx = batches.findIndex(b=>b.is_live);
     const activeBatchIdx = liveIdx>=0?liveIdx:0;

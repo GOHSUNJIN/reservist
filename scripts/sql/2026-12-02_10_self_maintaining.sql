@@ -199,6 +199,111 @@ BEGIN
   END IF;
 END $$;
 
--- @@SECTION_36@@
+-- ===========================================================================
+-- 3 and 6. Keep-alive and weekly backups (free plan)
+-- ===========================================================================
+-- The free plan pauses a project after about 7 days with no database activity.
+-- A daily Vercel cron job (api/keepalive.js) calls public.heartbeat(), which
+-- writes one row. The same call takes a backup if the last one is a week old,
+-- so backups keep happening even if pg_cron is not running.
+CREATE TABLE IF NOT EXISTS app_private.heartbeat (
+  id int PRIMARY KEY DEFAULT 1 CHECK (id = 1),
+  last_ping timestamptz NOT NULL DEFAULT now(),
+  pings bigint NOT NULL DEFAULT 0
+);
+INSERT INTO app_private.heartbeat (id) VALUES (1) ON CONFLICT (id) DO NOTHING;
+REVOKE ALL ON app_private.heartbeat FROM PUBLIC;
+
+-- Snapshots of the app tables (not the activity log). The newest 8 are kept.
+CREATE TABLE IF NOT EXISTS app_private.backups (
+  id bigserial PRIMARY KEY,
+  taken_at timestamptz NOT NULL DEFAULT now(),
+  row_count int NOT NULL,
+  data jsonb NOT NULL
+);
+REVOKE ALL ON app_private.backups FROM PUBLIC;
+
+CREATE OR REPLACE FUNCTION app_private.take_backup()
+RETURNS bigint LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_data jsonb; v_rows int; v_id bigint;
+BEGIN
+  SELECT jsonb_build_object(
+    'personnel',       (SELECT coalesce(jsonb_agg(t), '[]') FROM public.personnel t),
+    'batches',         (SELECT coalesce(jsonb_agg(t), '[]') FROM public.batches t),
+    'attendance',      (SELECT coalesce(jsonb_agg(t), '[]') FROM public.attendance t),
+    'leave_requests',  (SELECT coalesce(jsonb_agg(t), '[]') FROM public.leave_requests t),
+    'signup_requests', (SELECT coalesce(jsonb_agg(t), '[]') FROM public.signup_requests t),
+    'no_report_days',  (SELECT coalesce(jsonb_agg(t), '[]') FROM public.no_report_days t),
+    'public_holidays', (SELECT coalesce(jsonb_agg(t), '[]') FROM app_private.public_holidays t)
+  ) INTO v_data;
+  SELECT sum(jsonb_array_length(v)) INTO v_rows FROM jsonb_each(v_data) e(k, v);
+  INSERT INTO app_private.backups (row_count, data) VALUES (coalesce(v_rows, 0), v_data) RETURNING id INTO v_id;
+  DELETE FROM app_private.backups WHERE id NOT IN (SELECT b.id FROM app_private.backups b ORDER BY b.taken_at DESC LIMIT 8);
+  RETURN v_id;
+END $$;
+REVOKE ALL ON FUNCTION app_private.take_backup() FROM PUBLIC;
+
+-- Called by the daily cron job. Safe for anyone to call: it records the ping,
+-- takes a backup only if the last one is 7 days old, and returns nothing private.
+CREATE OR REPLACE FUNCTION public.heartbeat()
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_last timestamptz;
+BEGIN
+  UPDATE app_private.heartbeat SET last_ping = now(), pings = pings + 1 WHERE id = 1;
+  SELECT max(taken_at) INTO v_last FROM app_private.backups;
+  IF v_last IS NULL OR v_last < now() - interval '7 days' THEN
+    PERFORM app_private.take_backup();
+  END IF;
+  RETURN jsonb_build_object('ok', true);
+END $$;
+REVOKE ALL ON FUNCTION public.heartbeat() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.heartbeat() TO anon, authenticated;
+
+-- Weekly backup by pg_cron as well (Sunday 03:00 SGT)
+DO $$
+BEGIN
+  IF to_regclass('cron.job') IS NOT NULL THEN
+    PERFORM cron.schedule('weekly-backup', '0 19 * * 6', 'SELECT app_private.take_backup();');
+  END IF;
+END $$;
+
+-- Health card for admins: when the app last pinged, last backup, holidays known until
+CREATE OR REPLACE FUNCTION public.system_status()
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_role text := app_private.me_role();
+BEGIN
+  IF v_role IS NULL OR v_role NOT IN ('admin', 'master') THEN
+    RAISE EXCEPTION 'Supervisors only.' USING ERRCODE = '42501';
+  END IF;
+  RETURN jsonb_build_object(
+    'last_ping',      (SELECT h.last_ping FROM app_private.heartbeat h WHERE h.id = 1),
+    'last_backup',    (SELECT max(b.taken_at) FROM app_private.backups b),
+    'backups',        (SELECT count(*) FROM app_private.backups),
+    'holidays_until', (SELECT max(h.date) FROM app_private.public_holidays h),
+    'masters',        (SELECT count(*) FROM public.personnel x WHERE x.role::text = 'master' AND x.is_active),
+    'jobs',           CASE WHEN to_regclass('cron.job') IS NULL THEN NULL
+                           ELSE (SELECT coalesce(jsonb_agg(j.jobname ORDER BY j.jobname), '[]') FROM cron.job j) END
+  );
+END $$;
+REVOKE ALL ON FUNCTION public.system_status() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.system_status() TO authenticated;
+
+-- Masters can download the newest backup from the app (People > Team)
+CREATE OR REPLACE FUNCTION public.latest_backup()
+RETURNS jsonb LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path = '' AS $$
+BEGIN
+  IF NOT app_private.is_master() THEN
+    RAISE EXCEPTION 'Only a Master can download backups.' USING ERRCODE = '42501';
+  END IF;
+  RETURN (SELECT jsonb_build_object('taken_at', b.taken_at, 'row_count', b.row_count, 'data', b.data)
+          FROM app_private.backups b ORDER BY b.taken_at DESC LIMIT 1);
+END $$;
+REVOKE ALL ON FUNCTION public.latest_backup() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.latest_backup() TO authenticated;
+
+-- First backup now
+SELECT app_private.take_backup();
+
+-- @@SECTION_7@@
 
 COMMIT;

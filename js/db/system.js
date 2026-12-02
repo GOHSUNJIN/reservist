@@ -19,4 +19,16 @@ const DB_System = {
     if (error) throw error;
     return (data || []).map(r => typeof r === 'string' ? r : (r.stale_photo_ids || Object.values(r)[0]));
   },
+
+  async status() {
+    const { data, error } = await _db.rpc('system_status');
+    if (error) throw error;
+    return data || null;
+  },
+
+  async latestBackup() {
+    const { data, error } = await _db.rpc('latest_backup');
+    if (error) throw error;
+    return data || null;
+  },
 };
