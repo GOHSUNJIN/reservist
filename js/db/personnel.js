@@ -12,7 +12,8 @@ const DB_Personnel = {
     let q = _db.from('personnel').select('*').eq('role','reservist').order('name');
     if (dept) q = q.eq('department', dept);
     const { data } = await q;
-    return data || [];
+    // Records cleared by the monthly data clean-up are not shown
+    return (data || []).filter(p => !p.anonymised_at);
   },
 
   async get(authId) {

@@ -139,6 +139,66 @@ $$;
 REVOKE ALL ON FUNCTION public.stale_photo_ids() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.stale_photo_ids() TO authenticated;
 
--- @@SECTION_8@@
+-- ===========================================================================
+-- 8. Personal data clean-up (runs monthly)
+-- ===========================================================================
+-- 12 months after a reservist's cycle ends (and they are no longer active):
+--   name and contact are replaced, notes and note text cleared, login deleted.
+--   Attendance rows stay (dates, times, status) so cycle history still adds up.
+-- Also: decided sign-up requests older than 12 months are deleted, and activity
+-- log entries older than 24 months are deleted.
+-- Admin and Master accounts are never touched.
+ALTER TABLE public.personnel ADD COLUMN IF NOT EXISTS anonymised_at timestamptz;
+
+CREATE OR REPLACE FUNCTION app_private.apply_retention(p_months int DEFAULT 12)
+RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER SET search_path = '' AS $$
+DECLARE v_cut date := app_private.sg_today() - make_interval(months => greatest(p_months, 6));
+        v_ids uuid[]; v_auth uuid[]; v_people int; v_signups int; v_audit int;
+BEGIN
+  SELECT coalesce(array_agg(p.id), '{}'), coalesce(array_agg(p.auth_id) FILTER (WHERE p.auth_id IS NOT NULL), '{}')
+    INTO v_ids, v_auth
+  FROM public.personnel p
+  LEFT JOIN public.batches b ON b.id = p.batch_id
+  WHERE coalesce(p.role::text, 'reservist') = 'reservist' AND NOT p.is_active AND p.anonymised_at IS NULL
+    AND coalesce(b.dekit_date, (p.deactivated_at AT TIME ZONE 'Asia/Singapore')::date, p.created_at::date) < v_cut
+    -- skip anyone who has a newer active record (a returning reservist)
+    AND NOT EXISTS (SELECT 1 FROM public.personnel q WHERE q.auth_id = p.auth_id AND q.id <> p.id AND q.is_active);
+  v_people := coalesce(array_length(v_ids, 1), 0);
+
+  IF v_people > 0 THEN
+    UPDATE public.personnel SET name = 'Former PNSman', contact = 'removed-' || left(id::text, 8),
+      notes = NULL, anonymised_at = now()
+    WHERE id = ANY (v_ids);
+    UPDATE public.attendance SET welfare_note = NULL, edit_log = '[]'::jsonb, offline_log = '[]'::jsonb
+    WHERE personnel_id = ANY (v_ids);
+    UPDATE public.leave_requests SET reason = NULL, rejection_reason = NULL
+    WHERE personnel_id = ANY (v_ids);
+    UPDATE public.audit_log SET target_name = 'Former PNSman' WHERE target_id = ANY (SELECT unnest(v_ids)::text);
+    UPDATE public.audit_log SET actor_name = 'Former PNSman' WHERE actor_id = ANY (v_ids);
+    UPDATE public.signup_requests SET name = 'Former PNSman', contact = 'removed'
+    WHERE auth_id = ANY (v_auth);
+    DELETE FROM auth.users WHERE id = ANY (v_auth);
+  END IF;
+
+  DELETE FROM public.signup_requests
+  WHERE status::text <> 'pending' AND created_at < (v_cut::timestamp AT TIME ZONE 'Asia/Singapore');
+  GET DIAGNOSTICS v_signups = ROW_COUNT;
+  DELETE FROM public.audit_log WHERE created_at < now() - interval '24 months';
+  GET DIAGNOSTICS v_audit = ROW_COUNT;
+
+  RETURN jsonb_build_object('people_cleared', v_people, 'signups_deleted', v_signups, 'log_rows_deleted', v_audit);
+END $$;
+REVOKE ALL ON FUNCTION app_private.apply_retention(int) FROM PUBLIC;
+
+DO $$
+BEGIN
+  IF to_regclass('cron.job') IS NOT NULL THEN
+    PERFORM cron.schedule('monthly-data-cleanup', '30 18 1 * *', 'SELECT app_private.apply_retention();');
+  ELSE
+    RAISE NOTICE 'pg_cron not installed: monthly clean-up not scheduled.';
+  END IF;
+END $$;
+
+-- @@SECTION_36@@
 
 COMMIT;
