@@ -29,7 +29,7 @@ const AdminMgmtHandlers = {
     const {clean:cleanContact,error:contactErr}=Utils.validateSGContact(npAdminContact);
     if(contactErr){this._toast(contactErr,'error');return;}
     if(adminsList.some(a=>a.contact?.replace(/[\s-]/g,'')===cleanContact)){this._toast('This contact is already an admin.','error');return;}
-    if(!npAdminPassword||npAdminPassword.length<6){this._toast('Password must be at least 6 characters.','error');return;}
+    if(!npAdminPassword||npAdminPassword.length<8){this._toast('Password must be at least 8 characters.','error');return;}
     this.setState({addingAdmin:true});
     if(!demo){
       const existing=await DB.personnel.findByContact(cleanContact, this._myDept()).catch(()=>null);

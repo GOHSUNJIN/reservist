@@ -214,7 +214,7 @@ const MemberSearchHandlers = {
   submitResetPw: async function() {
     const {resetPwId,resetPwNew,personnel,demo}=this.state;
     if(!resetPwId) return;
-    if(!resetPwNew||resetPwNew.length<6){this._toast('Password must be at least 6 characters.','error');return;}
+    if(!resetPwNew||resetPwNew.length<8){this._toast('Password must be at least 8 characters.','error');return;}
     if(demo){this._toast('Cannot reset passwords in demo mode.','error');return;}
     const _all=[...personnel,...Object.values(this.state.batchMembersCache||{}).flat(),...(this.state.adminsList||[])];
     const p=_all.find(x=>x.id===resetPwId);

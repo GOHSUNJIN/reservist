@@ -193,7 +193,7 @@
         <input aria-label="Contact number" value="{{ suContact }}" onInput="{{ onSuContact }}" onKeyDown="{{ onSuKeyDown }}" placeholder="9xxx xxxx" type="tel" inputmode="numeric" autocomplete="off" style="width:100%;padding:12px 14px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;background:#fff;outline:none;margin-bottom:14px;" />
         <label class="text-field-label">Password</label>
         <div style="position:relative;">
-          <input aria-label="Password" value="{{ suPassword }}" onInput="{{ onSuPassword }}" onKeyDown="{{ onPwKeyDown }}" type="{{ suPwType }}" autocomplete="off" placeholder="Create a password (min 6 chars)" style="width:100%;padding:12px 14px;padding-right:46px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;background:#fff;outline:none;box-sizing:border-box;" />
+          <input aria-label="Password" value="{{ suPassword }}" onInput="{{ onSuPassword }}" onKeyDown="{{ onPwKeyDown }}" type="{{ suPwType }}" autocomplete="off" placeholder="Create a password (min 8 chars)" style="width:100%;padding:12px 14px;padding-right:46px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;background:#fff;outline:none;box-sizing:border-box;" />
           <button aria-label="Show or hide password" type="button" class="pw-eye" onClick="{{ toggleSuPw }}">
             <sc-if value="{{ hideSuPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></sc-if>
             <sc-if value="{{ showSuPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></sc-if>
@@ -215,7 +215,7 @@
         <p style="font-size:14px;color:var(--ink-2);margin:0 0 18px;line-height:1.5;">Your password was set by a supervisor. Choose a new one that only you know before continuing.</p>
         <label class="text-field-label">New Password</label>
         <div style="position:relative;margin-bottom:14px;">
-          <input aria-label="New password" value="{{ setPwNew }}" onInput="{{ onSetPwNew }}" onKeyDown="{{ onSetPwKeyDown }}" type="{{ setPwType }}" autocomplete="new-password" placeholder="At least 6 characters" style="width:100%;padding:12px 14px;padding-right:46px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;background:#fff;outline:none;box-sizing:border-box;" />
+          <input aria-label="New password" value="{{ setPwNew }}" onInput="{{ onSetPwNew }}" onKeyDown="{{ onSetPwKeyDown }}" type="{{ setPwType }}" autocomplete="new-password" placeholder="At least 8 characters" style="width:100%;padding:12px 14px;padding-right:46px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;background:#fff;outline:none;box-sizing:border-box;" />
           <button aria-label="Show or hide password" type="button" class="pw-eye" onClick="{{ toggleSetPw }}"><sc-if value="{{ hideSetPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></sc-if><sc-if value="{{ showSetPwIcon }}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></sc-if></button>
         </div>
         <label class="text-field-label">Confirm New Password</label>
@@ -2529,7 +2529,7 @@
             </div>
             <div class="flex-fill">
               <div style="font-size:13.5px;font-weight:600;color:var(--ink);">Info &amp; Location</div>
-              <div style="font-size:var(--fs-small);color:var(--muted);margin-top:1px;">Edit the Info tab, group chat link and check-in location</div>
+              <div style="font-size:var(--fs-small);color:var(--muted);margin-top:1px;">Info tab, group chat and check-in point</div>
             </div>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c4c9d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
@@ -2729,7 +2729,7 @@
           </button>
         </div>
         <div style="position:relative;margin-bottom:10px;">
-          <input aria-label="New password" value="{{ acctPwNew }}" onInput="{{ onAcctPwNew }}" onKeyDown="{{ onPwKeyDown }}" type="{{ acctPwType }}" autocomplete="new-password" placeholder="New password (min 6 chars)" class="field" style="padding-right:46px;box-sizing:border-box;" />
+          <input aria-label="New password" value="{{ acctPwNew }}" onInput="{{ onAcctPwNew }}" onKeyDown="{{ onPwKeyDown }}" type="{{ acctPwType }}" autocomplete="new-password" placeholder="New password (min 8 chars)" class="field" style="padding-right:46px;box-sizing:border-box;" />
           <button aria-label="Show or hide password" type="button" class="pw-eye" onClick="{{ toggleAcctPw }}">
             <sc-if value="{{ hideAcctPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></sc-if>
             <sc-if value="{{ showAcctPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></sc-if>
@@ -2856,7 +2856,7 @@
         <input aria-label="Full name" value="{{ npName }}" onInput="{{ onNpName }}" placeholder="Full name" autocapitalize="words" autocorrect="off" class="field" style="margin-bottom:10px;" />
         <input aria-label="Contact number" value="{{ npContact }}" onInput="{{ onNpContact }}" placeholder="Contact number (9xxx xxxx)" type="tel" inputmode="numeric" autocomplete="off" class="field" style="margin-bottom:10px;" />
         <div style="position:relative;margin-bottom:10px;">
-          <input aria-label="Password" value="{{ npPassword }}" onInput="{{ onNpPassword }}" placeholder="Password (min 6 chars)" type="{{ npPwType }}" class="field" style="padding-right:46px;box-sizing:border-box;" />
+          <input aria-label="Password" value="{{ npPassword }}" onInput="{{ onNpPassword }}" placeholder="Password (min 8 chars)" type="{{ npPwType }}" class="field" style="padding-right:46px;box-sizing:border-box;" />
           <button aria-label="Show or hide password" type="button" class="pw-eye" onClick="{{ toggleNpPw }}">
             <sc-if value="{{ hideNpPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></sc-if>
             <sc-if value="{{ showNpPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></sc-if>
@@ -2883,7 +2883,7 @@
         <input aria-label="Full name" value="{{ npAdminName }}" onInput="{{ onNpAdminName }}" placeholder="Full name" autocapitalize="words" autocorrect="off" class="field" style="margin-bottom:10px;" />
         <input aria-label="Contact number" value="{{ npAdminContact }}" onInput="{{ onNpAdminContact }}" placeholder="Contact number (9xxx xxxx)" type="tel" inputmode="numeric" autocomplete="off" class="field" style="margin-bottom:10px;" />
         <div style="position:relative;margin-bottom:10px;">
-          <input aria-label="Password" value="{{ npAdminPassword }}" onInput="{{ onNpAdminPassword }}" placeholder="Password (min 6 chars)" type="{{ npAdminPwType }}" autocomplete="new-password" class="field" style="padding-right:46px;box-sizing:border-box;" />
+          <input aria-label="Password" value="{{ npAdminPassword }}" onInput="{{ onNpAdminPassword }}" placeholder="Password (min 8 chars)" type="{{ npAdminPwType }}" autocomplete="new-password" class="field" style="padding-right:46px;box-sizing:border-box;" />
           <button aria-label="Show or hide password" type="button" class="pw-eye" onClick="{{ toggleNpAdminPw }}">
             <sc-if value="{{ hideNpAdminPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></sc-if>
             <sc-if value="{{ showNpAdminPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></sc-if>
@@ -3272,7 +3272,7 @@
           <button class="b-sm" onClick="{{ generateResetPw }}" style="-webkit-appearance:none;padding:4px 10px;border:1px solid #d4d9e2;border-radius:var(--r-sm);font-size:var(--fs-small);font-weight:600;color:var(--blue);background:#eef3fc;cursor:pointer;">Generate</button>
         </div>
         <div style="position:relative;margin-bottom:14px;">
-          <input aria-label="New password" type="{{ resetPwType }}" value="{{ resetPwNew }}" onInput="{{ onResetPwNew }}" placeholder="Min. 6 characters" style="width:100%;padding:12px 14px;padding-right:46px;border:1px solid #d4d9e2;border-radius:var(--r-sm);font-size:15px;background:#f6f8fa;outline:none;box-sizing:border-box;" />
+          <input aria-label="New password" type="{{ resetPwType }}" value="{{ resetPwNew }}" onInput="{{ onResetPwNew }}" placeholder="Min. 8 characters" style="width:100%;padding:12px 14px;padding-right:46px;border:1px solid #d4d9e2;border-radius:var(--r-sm);font-size:15px;background:#f6f8fa;outline:none;box-sizing:border-box;" />
           <button aria-label="Show or hide password" type="button" class="pw-eye" onClick="{{ toggleResetPw }}">
             <sc-if value="{{ hideResetPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></sc-if>
             <sc-if value="{{ showResetPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></sc-if>
@@ -3461,7 +3461,7 @@
           <textarea aria-label="Names and contact numbers" onInput="{{ onBulkAddText }}" value="{{ bulkAddText }}" placeholder="Tan Jian Wei, 9123 4567&#10;Ahmad Fariz, 8765 4321&#10;Lim Hui Ying, 9000 1234" style="width:100%;height:130px;padding:12px 13px;border:1px solid #d4d9e2;border-radius:var(--r-sm);font-family:'IBM Plex Mono',monospace;font-size:13px;resize:none;outline:none;box-sizing:border-box;margin-bottom:12px;" rows="6"></textarea>
           <div style="font-size:var(--fs-small);font-weight:600;color:var(--ink-2);margin-bottom:6px;">SHARED PASSWORD (OPTIONAL)</div>
           <div style="position:relative;margin-bottom:14px;">
-            <input aria-label="Shared password" type="{{ bulkAddPwType }}" value="{{ bulkAddPassword }}" onInput="{{ onBulkAddPassword }}" placeholder="Min. 6 characters, leave blank to set later" style="width:100%;padding:11px 46px 11px 13px;border:1px solid #d4d9e2;border-radius:var(--r-sm);font-size:14px;background:#f6f8fa;outline:none;box-sizing:border-box;" />
+            <input aria-label="Shared password" type="{{ bulkAddPwType }}" value="{{ bulkAddPassword }}" onInput="{{ onBulkAddPassword }}" placeholder="Min. 8 characters, leave blank to set later" style="width:100%;padding:11px 46px 11px 13px;border:1px solid #d4d9e2;border-radius:var(--r-sm);font-size:14px;background:#f6f8fa;outline:none;box-sizing:border-box;" />
             <button aria-label="Show or hide password" type="button" class="pw-eye" onClick="{{ toggleBulkAddPw }}">
               <sc-if value="{{ hideBulkAddPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></sc-if>
               <sc-if value="{{ showBulkAddPw }}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></sc-if>

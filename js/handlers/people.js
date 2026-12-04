@@ -21,7 +21,7 @@ const PeopleHandlers = {
       if(existingRecord&&!existingRecord.is_active){this.setState({npReenrollRecord:existingRecord});return;}
       if(existingRecord&&existingRecord.is_active){this._toast('This contact is already registered.','error');return;}
       if(!npPassword.trim()){this._toast('Password is required for new personnel.','error');return;}
-      if(npPassword.length<6){this._toast('Password must be at least 6 characters.','error');return;}
+      if(npPassword.length<8){this._toast('Password must be at least 8 characters.','error');return;}
       const {user,error}=await DB.auth.createUserAsAdmin(cleanContact,npPassword,npName.trim());
       if(error||!user){this._toast('Account creation failed: '+(error?.message||'Try again.'),'error');return;}
       const {data,error:addErr}=await DB.personnel.add({authId:user.id,name:npName.trim(),contact:cleanContact,batchId:activeBatch.id,department:this._myDept()});
@@ -165,7 +165,7 @@ const PeopleHandlers = {
     const valid=bulkAddParsed.filter(r=>r.valid);
     if(!valid.length) return;
     if(demo){this._toast('Cannot add personnel in demo mode.','error');return;}
-    if(!bulkAddPassword||bulkAddPassword.length<6){this._toast('A shared password is required (min. 6 characters).','error');return;}
+    if(!bulkAddPassword||bulkAddPassword.length<8){this._toast('A shared password is required (min. 8 characters).','error');return;}
     this.setState({bulkAddAdding:true});
     let added=0, skipped=0, failed=0;
     for(const r of valid){

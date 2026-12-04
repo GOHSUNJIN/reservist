@@ -24,7 +24,7 @@ const AuthHandlers = {
     const {suName,suContact,suPassword,suDepartment} = this.state;
     if(!suDepartment){ this.setState({authError:'Please select your department.'}); return; }
     if(!suName.trim()||!suContact.trim()||!suPassword.trim()){ this.setState({authError:'Please fill in all fields.'}); return; }
-    if(suPassword.length < 6){ this.setState({authError:'Password must be at least 6 characters.'}); return; }
+    if(suPassword.length < 8){ this.setState({authError:'Password must be at least 8 characters.'}); return; }
     const {clean:cleanContact, error:contactErr} = Utils.validateSGContact(suContact);
     if(contactErr){ this.setState({authError:contactErr}); return; }
     let allBatches = this.state.batches;
@@ -264,7 +264,7 @@ const AuthHandlers = {
 
   doSetPassword: async function() {
     const {setPwNew, setPwConfirm, pwSetUser} = this.state;
-    if(setPwNew.length < 6){ this.setState({authError:'Password must be at least 6 characters.'}); return; }
+    if(setPwNew.length < 8){ this.setState({authError:'Password must be at least 8 characters.'}); return; }
     if(setPwNew !== setPwConfirm){ this.setState({authError:'Passwords do not match.'}); return; }
     this.setState({loading:true, authError:''});
     const {error} = await DB.auth.updatePassword(setPwNew).catch(e=>({error:e}));

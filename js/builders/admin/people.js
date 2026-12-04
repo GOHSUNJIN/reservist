@@ -316,7 +316,7 @@ const AdminPeople = {
         return {
           infoFieldsBrief:[
             mk('role_title','Role title','Shown at the top of the Info tab.',{placeholder:'Ops Security'}),
-            mk('shift_window','Shift times','Leave blank to show the times from Phase Timings.',{placeholder:'0900 to 1800, Lunch 1200 to 1330'}),
+            mk('shift_window','Shift times','Leave blank to show the times from Phase Timings.',{placeholder:'e.g. 0900 to 1800'}),
             mk('report_location','Reporting location','',{placeholder:'Bedok DHQ Canteen'}),
             mk('report_days','Reporting days','',{placeholder:'Monday to Friday'}),
             mk('attire','Attire','',{placeholder:'Civilian'}),

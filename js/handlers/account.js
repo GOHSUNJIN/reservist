@@ -106,7 +106,7 @@ const AccountHandlers = {
   saveAcctPw: async function() {
     const {acctPwCurrent, acctPwNew, acctPwConfirm, me, demo} = this.state;
     if(!acctPwCurrent||!acctPwNew||!acctPwConfirm){ this.setState({acctPwError:'Fill in all password fields.'}); return; }
-    if(acctPwNew.length<6){ this.setState({acctPwError:'New password must be at least 6 characters.'}); return; }
+    if(acctPwNew.length<8){ this.setState({acctPwError:'New password must be at least 8 characters.'}); return; }
     if(acctPwNew!==acctPwConfirm){ this.setState({acctPwError:'New passwords do not match.'}); return; }
     this.setState({acctSaving:true, acctPwError:'', acctPwSuccess:''});
     if(!demo){
