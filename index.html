@@ -3301,7 +3301,7 @@
           <sc-for list="{{ infoFieldsBrief }}" as="f">
           <label style="display:block;margin-bottom:12px;">
             <div class="text-field-label">{{ f.label }}</div>
-            <sc-if value="{{ f.multiline }}"><textarea aria-label="{{ f.label }}" value="{{ f.value }}" onInput="{{ f.onInput }}" rows="4" style="width:100%;padding:10px 12px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;font-family:inherit;color:var(--ink);box-sizing:border-box;resize:vertical;line-height:1.45;"></textarea></sc-if>
+            <sc-if value="{{ f.multiline }}"><textarea aria-label="{{ f.label }}" value="{{ f.value }}" onInput="{{ f.onInput }}" rows="4" style="width:100%;padding:10px 12px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;font-family:inherit;color:var(--ink);box-sizing:border-box;resize:none;line-height:1.45;"></textarea></sc-if>
             <sc-if value="{{ f.notMultiline }}"><input aria-label="{{ f.label }}" value="{{ f.value }}" onInput="{{ f.onInput }}" placeholder="{{ f.placeholder }}" inputmode="{{ f.inputmode }}" style="width:100%;height:44px;padding:0 12px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;font-family:inherit;color:var(--ink);box-sizing:border-box;"/></sc-if>
             <sc-if value="{{ f.hint }}"><div style="font-size:var(--fs-label);color:var(--muted);margin-top:4px;line-height:1.4;">{{ f.hint }}</div></sc-if>
           </label>
@@ -3310,7 +3310,7 @@
           <sc-for list="{{ infoFieldsHq }}" as="f">
           <label style="display:block;margin-bottom:12px;">
             <div class="text-field-label">{{ f.label }}</div>
-            <sc-if value="{{ f.multiline }}"><textarea aria-label="{{ f.label }}" value="{{ f.value }}" onInput="{{ f.onInput }}" rows="4" style="width:100%;padding:10px 12px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;font-family:inherit;color:var(--ink);box-sizing:border-box;resize:vertical;line-height:1.45;"></textarea></sc-if>
+            <sc-if value="{{ f.multiline }}"><textarea aria-label="{{ f.label }}" value="{{ f.value }}" onInput="{{ f.onInput }}" rows="4" style="width:100%;padding:10px 12px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;font-family:inherit;color:var(--ink);box-sizing:border-box;resize:none;line-height:1.45;"></textarea></sc-if>
             <sc-if value="{{ f.notMultiline }}"><input aria-label="{{ f.label }}" value="{{ f.value }}" onInput="{{ f.onInput }}" placeholder="{{ f.placeholder }}" inputmode="{{ f.inputmode }}" style="width:100%;height:44px;padding:0 12px;border:1px solid #d4d9e2;border-radius:var(--r-md);font-size:16px;font-family:inherit;color:var(--ink);box-sizing:border-box;"/></sc-if>
             <sc-if value="{{ f.hint }}"><div style="font-size:var(--fs-label);color:var(--muted);margin-top:4px;line-height:1.4;">{{ f.hint }}</div></sc-if>
           </label>
