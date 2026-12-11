@@ -6,7 +6,7 @@ const AccountBuilders = {
     const avatarUrl=s.avatars[s.currentUserId]||'';
     const acctBatch=(s.batches||[]).find(b=>b.id===me.batch_id)||(s.batches||[]).find(b=>b.is_live)||null;
     const _acctBatchT=Utils.effectiveTimings(acctBatch);
-    const _acctMyT=(this._myDept()==='ops_security')?(me?.phase_timings||_acctBatchT):null;
+    const _acctMyT=(Utils.deptKind(this._myDept())==='ops_security')?(me?.phase_timings||_acctBatchT):null;
     const _acctIsDinner=_acctMyT?Utils.isBreakDinner(_acctMyT):false;
     const acctDekit=acctBatch?.dekit_date?new Date(acctBatch.dekit_date+'T00:00:00'):null;
     const acctTodayMid=new Date();acctTodayMid.setHours(0,0,0,0);
@@ -27,10 +27,10 @@ const AccountBuilders = {
       removeAvatar:this.removeAvatar,
       isReservistRole:s.role==='reservist',
       isMaster:s.isMaster||false,
-      isCas:this._myDept()==='cas',
-      isNotCas:this._myDept()!=='cas',
-      isLnf:this._myDept()==='lnf',
-      isNotLnf:this._myDept()!=='lnf',
+      isCas:Utils.deptKind(this._myDept())==='cas',
+      isNotCas:Utils.deptKind(this._myDept())!=='cas',
+      isLnf:Utils.deptKind(this._myDept())==='lnf',
+      isNotLnf:Utils.deptKind(this._myDept())!=='lnf',
       helpDeptLabel:Utils.deptLabel(this._myDept()),
       acctNameEdit:s.acctNameEdit, onAcctNameEdit:this.onAcctNameEdit, saveAcctName:this.saveAcctName,
       acctNameError:s.acctNameError, acctNameSuccess:s.acctNameSuccess,

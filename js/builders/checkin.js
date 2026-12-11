@@ -68,8 +68,8 @@ const CheckinBuilders = {
     const shift='OFFICE';
     const now=s.now;
     const testMode=s.demo;
-    const isCas=this._myDept()==='cas';
-    const _timings=(!isCas&&this._myDept()==='ops_security')?{...Utils.effectiveTimings(myBatch),...(s.me?.phase_timings||{})}:null;
+    const isCas=Utils.deptKind(this._myDept())==='cas';
+    const _timings=(!isCas&&Utils.deptKind(this._myDept())==='ops_security')?{...Utils.effectiveTimings(myBatch),...(s.me?.phase_timings||{})}:null;
     const _isDinner=_timings?Utils.isBreakDinner(_timings):false;
     const _breakLabel=_isDinner?'Dinner':'Lunch';
     const phaseDefs=isCas?[

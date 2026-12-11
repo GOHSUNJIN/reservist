@@ -8,11 +8,13 @@ const BriefingsBuilders = {
     const myBatch=(me?.batch_id?s.batches.find(b=>b.id===me.batch_id):null)||activeBatch;
     const OFFICE_ROLE={title:'Ops Security',window:'0900 to 1800, Lunch 1200 to 1400',items:['Escort contractors when required.','Check signages at designated spots.','Assist with Red Teaming exercises if needed.']};
     const LNF_ROLE={title:'Logistics and Finance',window:'0900 to 1700, Mon to Sat',items:['Escort contractors to and from the office.','During events, assist with deployments, refreshments and milk runs.','Assist NSFs with moving items from place to place when needed.','Collect and return keys in the L&F office.']};
-    const isLnf=this._myDept()==='lnf';
-    const _baseRole=isLnf?LNF_ROLE:OFFICE_ROLE;
+    const isLnf=Utils.deptKind(this._myDept())==='lnf';
+    // A department added by a Master has no built-in duties: its title is its name and its admins fill in the rest in Info & Location
+    const _myD=this._myDept();
+    const _baseRole=isLnf?LNF_ROLE:Utils.isBuiltinDept(_myD)?OFFICE_ROLE:{title:Utils.deptLabel(_myD),window:OFFICE_ROLE.window,items:[]};
     const _duties=this._ds('duties');
     const activeRole={title:this._ds('role_title')||_baseRole.title, window:_baseRole.window, items:(Array.isArray(_duties)&&_duties.length)?_duties:_baseRole.items};
-    const _bTimings=(this._myDept()==='ops_security')?(me?.phase_timings||Utils.effectiveTimings(myBatch)):null;
+    const _bTimings=(Utils.deptKind(this._myDept())==='ops_security')?(me?.phase_timings||Utils.effectiveTimings(myBatch)):null;
     const _isInfoDinner=_bTimings?Utils.isBreakDinner(_bTimings):false;
     const briefTab=s.briefTab||'info';
     const briefTabs=[{key:'info',label:'Info'},{key:'history',label:'Requests'}].map(t=>({
@@ -37,7 +39,7 @@ const BriefingsBuilders = {
     const _workMins=r=>{
       if(!r.p1||!r.p4) return 0;
       const dept=this._myDept();
-      if(dept==='cas') return Utils._hmToMins(r.p4)-Utils._hmToMins(r.p1);
+      if(Utils.deptKind(dept)==='cas') return Utils._hmToMins(r.p4)-Utils._hmToMins(r.p1);
       if(r.p2&&r.p3) return (Utils._hmToMins(r.p2)-Utils._hmToMins(r.p1))+(Utils._hmToMins(r.p4)-Utils._hmToMins(r.p3));
       return Utils._hmToMins(r.p4)-Utils._hmToMins(r.p1);
     };
@@ -103,7 +105,7 @@ const BriefingsBuilders = {
     const briefTransport=this._ds('transport')||this.props.hqTransport||'';
     const showBriefTransport=!!briefTransport;
     return {
-      myShiftTitle:activeRole.title, infoShiftWindow:this._ds('shift_window')||(isLnf?activeRole.window:(_isInfoDinner?'1400 to 2100, Dinner 1800 to 1930':'0900 to 1800, Lunch 1200 to 1330')), myShiftItems:activeRole.items, myShiftNote:'',
+      myShiftTitle:activeRole.title, infoShiftWindow:this._ds('shift_window')||(isLnf?activeRole.window:(_isInfoDinner?'1400 to 2100, Dinner 1800 to 1930':'0900 to 1800, Lunch 1200 to 1330')), myShiftItems:activeRole.items, myShiftHasItems:activeRole.items.length>0, myShiftNote:'',
       briefLocation:this.state.demo?'HQ Canteen':(this._ds('report_location')||((this._ds('hq_name')||this.props.hqName||'Bedok DHQ')+' Canteen')),
       briefDays:this._ds('report_days')||(isLnf?'Monday to Saturday':'Monday to Friday'),
       briefAttire:this._ds('attire')||'Civilian',

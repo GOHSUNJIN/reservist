@@ -47,6 +47,7 @@
 <script src="./js/handlers/member_search.js" defer></script>
 <script src="./js/handlers/export.js" defer></script>
 <script src="./js/handlers/upkeep.js" defer></script>
+<script src="./js/handlers/departments.js" defer></script>
 <script src="./js/builders/auth.js" defer></script>
 <script src="./js/builders/nav.js" defer></script>
 <script src="./js/builders/checkin.js" defer></script>
@@ -894,6 +895,7 @@
               </div>
             </div>
             </sc-if>
+            <sc-if value="{{ myShiftHasItems }}" hint-placeholder-val="{{ true }}">
             <div style="font-size:var(--fs-label);font-weight:700;color:rgba(255,255,255,.88);letter-spacing:.1em;margin-bottom:8px;">RESPONSIBILITIES</div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               <sc-for list="{{ myShiftItems }}" as="it" hint-placeholder-count="3">
@@ -905,6 +907,7 @@
               </div>
               </sc-for>
             </div>
+            </sc-if>
             <sc-if value="{{ myShiftNote }}" hint-placeholder-val="">
             <div style="margin-top:10px;background:rgba(255,255,255,.13);border-radius:var(--r-sm);padding:9px 12px;font-size:var(--fs-small);color:rgba(255,255,255,.88);line-height:1.5;text-wrap:pretty;">{{ myShiftNote }}</div>
             </sc-if>
@@ -1372,9 +1375,9 @@
               <span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;">{{ currentDeptLabel }}</span>
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#667085" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;"><polyline points="6 9 12 15 18 9"></polyline></svg>
               <select aria-label="Department" value="{{ deptSelectVal }}" onChange="{{ onDeptSelect }}">
-                <option value="ops_security">Ops Security</option>
-                <option value="cas">Crime Prevention</option>
-                <option value="lnf">Logistics &amp; Finance</option>
+                <sc-for list="{{ deptPickerOptions }}" as="dpo">
+                  <option value="{{ dpo.value }}">{{ dpo.label }}</option>
+                </sc-for>
               </select>
             </label>
           </sc-if>
@@ -2527,6 +2530,18 @@
             </div>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c4c9d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
           </button>
+          <sc-if value="{{ showDepartmentsCard }}" hint-placeholder-val="">
+          <button onClick="{{ openDepartments }}" style="-webkit-appearance:none;display:flex;align-items:center;gap:12px;padding:13px 15px;background:#fff;border:1px solid #e3e6ec;border-radius:var(--r-lg);box-shadow:0 1px 3px rgba(20,30,50,.04);width:100%;text-align:left;cursor:pointer;margin-bottom:14px;">
+            <div style="width:40px;height:40px;border-radius:var(--r-md);background:#f0f2f7;display:flex;align-items:center;justify-content:center;flex:0 0 auto;">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5c6678" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            </div>
+            <div class="flex-fill">
+              <div style="font-size:13px;font-weight:600;color:var(--ink);">Departments</div>
+              <div style="font-size:var(--fs-small);color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ departmentsSubtitle }}</div>
+            </div>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c4c9d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          </sc-if>
           <sc-if value="{{ showSystemHealth }}" hint-placeholder-val="">
           <div class="card-flush mb-14">
             <div style="padding:12px 16px;border-bottom:1px solid #eef0f4;display:flex;align-items:center;justify-content:space-between;">
@@ -2571,7 +2586,7 @@
               </div>
               <div class="flex-fill">
                 <div style="font-size:13px;font-weight:600;color:var(--ink);">Add Admin</div>
-                <div style="font-size:var(--fs-small);color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Create a new admin account</div>
+                <div style="font-size:var(--fs-small);color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Create an admin account</div>
               </div>
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#c4c9d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
             </button>
@@ -3318,6 +3333,79 @@
         <button type="button" class="b-md" onClick="{{ infoUseMyLocation }}" style="-webkit-appearance:none;width:100%;padding:0 12px;margin-bottom:16px;background:#fff;border:1px solid #d4d9e2;border-radius:var(--r-sm);color:var(--ink-2);font-size:var(--fs-small);font-weight:600;cursor:pointer;">{{ infoLocateLabel }}</button>
         <button type="button" class="b-lg" onClick="{{ saveInfoSettings }}" disabled="{{ infoSaving }}" style="width:100%;padding:0 13px;background:var(--blue);border:none;border-radius:var(--r-md);font-size:15px;font-weight:700;color:#fff;cursor:pointer;">{{ infoSaveLabel }}</button>
         <button type="button" onClick="{{ closeInfoSettings }}" class="btn-subtle">Cancel</button>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ===== MASTER: DEPARTMENTS ===== -->
+    <sc-if value="{{ deptSheetOpen }}" hint-placeholder-val="">
+    <div class="modal-overlay">
+      <div role="dialog" aria-modal="true" aria-label="Departments" class="sheet" style="opacity:{{ deptBusyOpacity }};">
+        <div style="padding:12px 20px 0;">
+          <div class="flex-between-tight" style="margin-bottom:2px;">
+            <div class="text-title-lg">Departments</div>
+            <button type="button" aria-label="Close" onClick="{{ closeDepartments }}" class="btn-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg></button>
+          </div>
+          <div style="font-size:var(--fs-small);color:var(--muted);margin-bottom:12px;line-height:1.45;">Each department runs on its own: cycles, roster, admins, leave and Info tab. Switch between them with the Dept picker.</div>
+        </div>
+        <div tabindex="0" aria-label="Department list" style="overflow-y:auto;flex:1;padding:0 20px 28px;">
+          <div class="card-flush mb-14">
+            <sc-for list="{{ deptRows }}" as="dr">
+            <div style="padding:12px 14px;border-bottom:1px solid #eef0f4;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="badge" style="background:#f0f2f5;color:var(--ink-2);border-radius:var(--r-xs);font-size:var(--fs-label);padding:3px 6px;">{{ dr.short }}</span>
+                <div class="flex-fill">
+                  <div style="font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ dr.label }}</div>
+                  <div style="font-size:var(--fs-small);color:var(--muted);">{{ dr.kindText }}</div>
+                </div>
+                <sc-if value="{{ dr.archived }}" hint-placeholder-val=""><span class="pill" style="background:#f0f2f5;color:var(--ink-2);">Archived</span></sc-if>
+              </div>
+              <sc-if value="{{ dr.showActions }}" hint-placeholder-val="{{ true }}">
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;">
+                <button type="button" onClick="{{ dr.onRename }}" class="b-md" style="-webkit-appearance:none;padding:0 12px;background:#fff;border:1px solid #d4d9e2;color:var(--ink-2);cursor:pointer;white-space:nowrap;">Rename</button>
+                <sc-if value="{{ dr.notArchived }}" hint-placeholder-val="{{ true }}"><button type="button" onClick="{{ dr.onArchive }}" class="b-md" style="-webkit-appearance:none;padding:0 12px;background:#fff;border:1px solid #d4d9e2;color:var(--ink-2);cursor:pointer;white-space:nowrap;">Archive</button></sc-if>
+                <sc-if value="{{ dr.archived }}" hint-placeholder-val=""><button type="button" onClick="{{ dr.onRestore }}" class="b-md" style="-webkit-appearance:none;padding:0 12px;background:#fff;border:1px solid #d4d9e2;color:var(--ink-2);cursor:pointer;white-space:nowrap;">Restore</button></sc-if>
+                <sc-if value="{{ dr.canDelete }}" hint-placeholder-val=""><button type="button" onClick="{{ dr.onDelete }}" class="b-md" style="-webkit-appearance:none;padding:0 12px;background:#fff;border:1px solid #f1cdc8;color:var(--red);cursor:pointer;white-space:nowrap;">Delete</button></sc-if>
+              </div>
+              </sc-if>
+              <sc-if value="{{ dr.renaming }}" hint-placeholder-val="">
+              <div style="margin-top:10px;">
+                <div class="text-field-label">Name</div>
+                <input aria-label="Department name" value="{{ deptRenameLabel }}" onInput="{{ onDeptRenameLabel }}" maxlength="40" class="field" style="margin-bottom:10px;" />
+                <div class="text-field-label">Short Code</div>
+                <input aria-label="Short code" value="{{ deptRenameShort }}" onInput="{{ onDeptRenameShort }}" maxlength="5" autocapitalize="characters" autocorrect="off" class="field" style="margin-bottom:10px;" />
+                <div style="display:flex;gap:6px;">
+                  <button type="button" onClick="{{ cancelRenameDept }}" class="b-md" style="-webkit-appearance:none;flex:1;padding:0 12px;background:#fff;border:1px solid #d4d9e2;color:var(--ink-2);cursor:pointer;white-space:nowrap;">Cancel</button>
+                  <button type="button" onClick="{{ saveRenameDept }}" disabled="{{ deptBusy }}" class="b-md" style="-webkit-appearance:none;flex:1;padding:0 12px;background:var(--blue);border:1px solid var(--blue);color:#fff;cursor:pointer;">Save</button>
+                </div>
+              </div>
+              </sc-if>
+              <sc-if value="{{ dr.confirming }}" hint-placeholder-val="">
+              <div style="margin-top:10px;padding:10px 12px;background:#fdf0ee;border:1px solid #f3cfc9;border-radius:var(--r-sm);">
+                <div style="font-size:var(--fs-small);color:var(--ink);line-height:1.45;margin-bottom:8px;">{{ dr.confirmText }}</div>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" onClick="{{ cancelDeleteDept }}" class="b-md" style="-webkit-appearance:none;flex:1;padding:0 12px;background:#fff;border:1px solid #d4d9e2;color:var(--ink-2);cursor:pointer;white-space:nowrap;">Cancel</button>
+                  <button type="button" onClick="{{ confirmDeleteDept }}" disabled="{{ deptBusy }}" class="b-md" style="-webkit-appearance:none;flex:1;padding:0 12px;background:var(--red);border:1px solid var(--red);color:#fff;cursor:pointer;">Delete</button>
+                </div>
+              </div>
+              </sc-if>
+            </div>
+            </sc-for>
+          </div>
+          <div class="text-label" style="margin-bottom:10px;">ADD DEPARTMENT</div>
+          <div class="text-field-label">Name</div>
+          <input aria-label="New department name" value="{{ deptNewLabel }}" onInput="{{ onDeptNewLabel }}" placeholder="e.g. Traffic Police" maxlength="40" class="field" style="margin-bottom:10px;" />
+          <div class="text-field-label">Short Code</div>
+          <input aria-label="New department short code" value="{{ deptNewShort }}" onInput="{{ onDeptNewShort }}" placeholder="e.g. TP" maxlength="5" autocapitalize="characters" autocorrect="off" class="field" style="margin-bottom:4px;" />
+          <div style="font-size:var(--fs-label);color:var(--muted);margin-bottom:12px;line-height:1.4;">2 to 5 letters or numbers. Shown on badges and exports.</div>
+          <div class="text-field-label">Check-Ins per Day</div>
+          <div style="display:flex;gap:6px;margin-bottom:4px;">
+            <button type="button" onClick="{{ setDeptKind4 }}" class="b-md" style="{{ deptKind4Style }}">4 a Day</button>
+            <button type="button" onClick="{{ setDeptKind2 }}" class="b-md" style="{{ deptKind2Style }}">2 a Day</button>
+          </div>
+          <div style="font-size:var(--fs-label);color:var(--muted);margin-bottom:14px;line-height:1.4;">4: arrive, lunch out, lunch back, leave (like Ops Security). 2: arrive and leave (like Crime Prevention). This can't be changed later.</div>
+          <button type="button" class="b-lg" onClick="{{ addDepartment }}" disabled="{{ deptBusy }}" style="-webkit-appearance:none;width:100%;padding:0 13px;background:var(--blue);border:none;color:#fff;cursor:pointer;">Add Department</button>
+        </div>
       </div>
     </div>
     </sc-if>

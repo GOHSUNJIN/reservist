@@ -261,7 +261,7 @@ const RosterHandlers = {
       if(val&&!validTime(val)){this.setState({timesEditErrField:key});this._toast('Times must be in HH:MM format (24h).','error');return;}
     }
     const _editPerson=this.state.personnel.find(p=>p.id===timesEditId);
-    const _editIsCas=(_editPerson?.department||this._myDept())==='cas';
+    const _editIsCas=Utils.deptKind(_editPerson?.department||this._myDept())==='cas';
     if(!_editIsCas){
       if(timesEditP3&&!timesEditP2){this.setState({timesEditErrField:'p2'});this._toast('Lunch out time is required when recording a return.','error');return;}
       if(timesEditP4&&!timesEditP3){this.setState({timesEditErrField:'p3'});this._toast('Return from lunch time is required when recording a check-out.','error');return;}

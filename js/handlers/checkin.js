@@ -98,11 +98,11 @@ const CheckinHandlers = {
       if(_pre[key]&&!this.myRec()?.[_pre[key]]){this._toast(_preMsg[key],'error');return;}
       this.setState({phaseSubmitting:true});
       const time=Utils.hhmm(new Date()), dist=bypassed?null:locDistance;
-      const _isCasP1=this._myDept()==='cas';
+      const _isCasP1=Utils.deptKind(this._myDept())==='cas';
       const _isDinnerP1=(()=>{
         if(key!=='p1') return null;
         if(_isCasP1) return false;
-        if(this._myDept()!=='ops_security') return null;
+        if(Utils.deptKind(this._myDept())!=='ops_security') return null;
         const _tims={...Utils.effectiveTimings(this.state.batches.find(b=>b.id===me?.batch_id)),...(me?.phase_timings||{})};
         return Utils.isBreakDinner(_tims);
       })();

@@ -10,7 +10,7 @@ class AppComponent extends DCLogic {
       SignupHandlers, RequestHandlers,
       PeopleHandlers, MemberSearchHandlers, AdminMgmtHandlers,
       BatchHandlers, ExportHandlers,
-      RosterHandlers, AccountHandlers, MiscHandlers, UpkeepHandlers,
+      RosterHandlers, AccountHandlers, MiscHandlers, UpkeepHandlers, DepartmentHandlers,
       AuthBuilders, NavBuilders, CheckinBuilders, CalendarBuilders, BriefingsBuilders, AdminBuilders, AccountBuilders,
     ]) {
       for (const [key, fn] of Object.entries(methods)) {

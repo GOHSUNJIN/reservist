@@ -3,7 +3,7 @@ const AdminRoster = {
 
   build: function(self, s, accent, ctx) {
     const {activeBatch,activeMembers,viewOffset,viewDate,viewIsToday,viewReportDay,viewDateKey,viewMap,viewBlocked,isDekit,viewShowReporting,present,mc,pending,absent} = ctx;
-    const isCas=self._myDept()==='cas';
+    const isCas=Utils.deptKind(self._myDept())==='cas';
     const beforeBatchStart=!!(activeBatch?.start_date&&viewDateKey<activeBatch.start_date);
     const visibleMembers=beforeBatchStart?[]:activeMembers;
     const approvedLeavesForView=s.approvedLeavesCache?.[viewDateKey]||{};
@@ -12,7 +12,7 @@ const AdminRoster = {
       const cardStyle='background:#fff;border:1px solid #e3e6ec;border-radius:var(--r-md);padding:11px 13px;box-shadow:0 1px 5px rgba(20,30,50,.06);overflow:hidden;';
       const av=s.avatars[p.id]||'';
       const avatarStyle=Utils.avatarStyle(av);
-      const _rosterPTimings=(!isCas&&self._myDept()==='ops_security')?(p.phase_timings||Utils.effectiveTimings(activeBatch)):null;
+      const _rosterPTimings=(!isCas&&Utils.deptKind(self._myDept())==='ops_security')?(p.phase_timings||Utils.effectiveTimings(activeBatch)):null;
       const _rosterBreakTimings={...Utils.effectiveTimings(activeBatch),...(p.phase_timings||{})};
       const _rosterBreakShort=Utils.resolveBreakLabel(r.dinnerMode,_rosterBreakTimings.mode_changes||[],viewDateKey,_rosterBreakTimings)==='DINNER'?'DIN':'LCH';
       const _phaseParts=[r.p1?'IN '+r.p1:null,r.p2?(_rosterBreakShort+' '+r.p2):null,r.p3?'BACK '+r.p3:null,r.p4?'OUT '+r.p4:null].filter(Boolean);
@@ -69,7 +69,7 @@ const AdminRoster = {
       const _ef=new Set((r.editLog||[]).flatMap(e=>e.fields||[]));
       const _ec=accent;
       const _adminEditedP1=_ef.has('p1');
-      const _logPTimings=(!isCas&&self._myDept()==='ops_security')?(p.phase_timings||Utils.effectiveTimings(activeBatch)):null;
+      const _logPTimings=(!isCas&&Utils.deptKind(self._myDept())==='ops_security')?(p.phase_timings||Utils.effectiveTimings(activeBatch)):null;
       const _logBreakTimings={...Utils.effectiveTimings(activeBatch),...(p.phase_timings||{})};
       const _logBreakLabel=Utils.resolveBreakLabel(r.dinnerMode,_logBreakTimings.mode_changes||[],viewDateKey,_logBreakTimings);
       const _logBreakShort=_logBreakLabel==='DINNER'?'DIN':'LCH';
@@ -165,7 +165,7 @@ const AdminRoster = {
     const viewDateLabel=(rel?rel+', ':'')+dlabel;
     const viewHoliday=Utils.holidayName(viewDate);
     const viewNoReporting=!viewShowReporting;
-    const _isLnf=self._myDept()==='lnf';
+    const _isLnf=Utils.deptKind(self._myDept())==='lnf';
     const viewDateSub=!viewReportDay?(_isLnf?'Sunday, no reporting':'Weekend, no reporting'):viewHoliday?'Public holiday':isDekit?'Dekit day':viewBlocked?'No reporting, toggled off':viewOffset<0?'Past shift, recorded':viewOffset>0?'Scheduled':'Live now';
     const viewNoRepReason=!viewReportDay?(_isLnf?'This is a Sunday. Reservists do not report on Sundays.':'This is a weekend. Reservists do not report on Saturdays or Sundays.'):viewHoliday?(viewHoliday+' is a public holiday, so reservists are not required to report.'):isDekit?'Dekit day: reservists return equipment and submit forms. No regular reporting.':'This day is marked as a no-reporting day, so reservists are not required to report.';
     const showRepToggle=viewReportDay&&!isDekit, repToggleLocked=!!viewHoliday, repToggleOn=viewBlocked;

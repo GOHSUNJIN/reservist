@@ -42,4 +42,32 @@ const DB_System = {
     const { error } = await _db.rpc('save_department_settings', { p_dept: dept, p: settings });
     if (error) throw error;
   },
+
+  // ── Departments (scripts/sql/2026-12-11_13_departments.sql) ──
+  async listDepartments() {
+    const { data, error } = await _db.from('departments').select('slug,label,short_code,kind,sort_order,archived_at').order('sort_order');
+    if (error) throw error;
+    return data || [];
+  },
+
+  async addDepartment(label, short, kind) {
+    const { data, error } = await _db.rpc('add_department', { p_label: label, p_short: short, p_kind: kind });
+    if (error) throw error;
+    return data;
+  },
+
+  async renameDepartment(slug, label, short) {
+    const { error } = await _db.rpc('rename_department', { p_slug: slug, p_label: label, p_short: short });
+    if (error) throw error;
+  },
+
+  async setDepartmentArchived(slug, archived) {
+    const { error } = await _db.rpc('set_department_archived', { p_slug: slug, p_archived: archived });
+    if (error) throw error;
+  },
+
+  async deleteDepartment(slug) {
+    const { error } = await _db.rpc('delete_department', { p_slug: slug });
+    if (error) throw error;
+  },
 };

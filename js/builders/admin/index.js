@@ -43,7 +43,9 @@ const AdminBuilders = {
       showDeptSwitcher:ctx.showDeptSwitcher,
       currentDeptLabel:ctx.currentDeptLabel,
       deptSelectVal:ctx.deptSelectVal,
+      deptPickerOptions:Object.entries(Utils.DEPARTMENTS).map(([value,d])=>({value,label:d.label+(d.archived?' (Archived)':'')})),
       onDeptSelect:this.onDeptSelect,
+      ...this._buildDepartmentsProps(s),
     };
   },
 

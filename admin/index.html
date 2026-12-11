@@ -353,7 +353,7 @@ h1.login-heading{margin:0 0 6px;}h1.h-title{margin:0;}
           <option value="">All departments</option>
           <option value="ops_security">Ops Security</option>
           <option value="cas">Crime Prevention</option>
-          <option value="lnf">L&amp;F</option>
+          <option value="lnf">Logistics &amp; Finance</option>
         </select>
       </div>
       <div class="pills-row">
@@ -459,12 +459,27 @@ const ACTIONS = {
   'roster.missed_note_saved':'Saved missed-day note',
 };
 
-const DEPT_LABELS = { ops_security:'Ops Security', cas:'Crime Prevention', lnf:'L&F' };
+const DEPT_LABELS = { ops_security:'Ops Security', cas:'Crime Prevention', lnf:'Logistics & Finance' };
 const DEPT_CHIPS = {
   ops_security:{bg:'#e8edf8',color:'#2f5fd0',label:'Ops Security'},
   cas:         {bg:'#e7f3ec',color:'#1a7a50',label:'Crime Prevention'},
-  lnf:         {bg:'#fdf6e9',color:'#8f5c10',label:'L&F'},
+  lnf:         {bg:'#fdf6e9',color:'#8f5c10',label:'Logistics & Finance'},
 };
+// Departments added by Masters (scripts/sql/2026-12-11_13_departments.sql): names from the database, grey chip
+async function loadDepartments(){
+  try{
+    const {data,error}=await _db.from('departments').select('slug,label,archived_at').order('sort_order');
+    if(error||!data||!data.length) return;
+    const sel=document.getElementById('dept-sel'); const cur=sel?sel.value:'';
+    if(sel){ sel.innerHTML='<option value="">All departments</option>'; }
+    data.forEach(d=>{
+      DEPT_LABELS[d.slug]=d.label;
+      if(!DEPT_CHIPS[d.slug]) DEPT_CHIPS[d.slug]={bg:'#f0f2f5',color:'#5c6678',label:d.label}; else DEPT_CHIPS[d.slug].label=d.label;
+      if(sel){ const o=document.createElement('option'); o.value=d.slug; o.textContent=d.label+(d.archived_at?' (Archived)':''); sel.appendChild(o); }
+    });
+    if(sel) sel.value=cur;
+  }catch(e){}
+}
 
 const META_LABELS = {
   date:'Date', time:'Time', status:'Status', prev_status:'Prev status',
@@ -532,7 +547,7 @@ async function doLogin(){
   showApp();
 }
 
-function showApp(){
+async function showApp(){
   document.getElementById('app-screen').style.display='flex';
   const av=document.getElementById('h-avatar');
   av.innerHTML=''; av.textContent=''; av.style.background='';
@@ -551,6 +566,7 @@ function showApp(){
   const rc=document.getElementById('h-role-chip');
   rc.textContent=roleLabel(_me.role); rc.style.background=roleBg(_me.role); rc.style.color=roleColor(_me.role);
   if(_isSA) document.getElementById('dept-sel').style.display='block';
+  await loadDepartments();
   loadStats(); loadEvents(true); subscribeRealtime();
 }
 

@@ -36,7 +36,7 @@ const BatchHandlers = {
     this.setState({batchCreating:true});
     const dept=this._myDept();
     const start=new Date(newBatchDate+'T00:00:00');
-    const {start:s,end:e,dekit:dk}=dept==='lnf'?Utils.lnfBatchDatesFrom(start):Utils.batchDatesFrom(start);
+    const {start:s,end:e,dekit:dk}=Utils.deptKind(dept)==='lnf'?Utils.lnfBatchDatesFrom(start):Utils.batchDatesFrom(start);
     const startStr=Utils.dateKey(s),endStr=Utils.dateKey(e),dekitStr=Utils.dateKey(dk);
     const allBatches=await DB.batches.list().catch(()=>batches);
     const sameYear=allBatches.filter(b=>b.start_date.slice(0,4)===startStr.slice(0,4));

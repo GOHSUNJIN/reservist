@@ -1,12 +1,19 @@
 // ── Init and lifecycle handlers ───────────────────────────────────────────
 const InitHandlers = {
 
+  // Department names, codes and check-in styles. Keeps the built-in three if the
+  // departments update has not been run yet or the request fails.
+  _loadDepartments: async function() {
+    try { Utils.setDepartments(await DB.system.listDepartments()); this.setState({deptsVersion:(this.state.deptsVersion||0)+1}); } catch(e) {}
+  },
+
   _init: async function() {
     const y = new Date().getFullYear();
     Utils._phLoad = Utils.loadHolidays(y-1, y, y+1, y+2).catch(()=>{});
     const [batches, user] = await Promise.all([
       DB.batches.list().catch(()=>[]),
       DB.auth.session(),
+      this._loadDepartments(),
     ]);
     if(batches.length){
       const liveIdx = batches.findIndex(b=>b.is_live);
@@ -332,8 +339,8 @@ const InitHandlers = {
         const fromDate = lastBatch?.end_date
           ? Utils.addDays(new Date(lastBatch.end_date+'T00:00:00'), 1)
           : new Date(today+'T00:00:00');
-        const nextStart = dept==='lnf' ? Utils.nextBatchMonday(fromDate) : Utils.nextBatchTuesday(fromDate);
-        const {start,end,dekit} = dept==='lnf' ? Utils.lnfBatchDatesFrom(nextStart) : Utils.batchDatesFrom(nextStart);
+        const nextStart = Utils.deptKind(dept)==='lnf' ? Utils.nextBatchMonday(fromDate) : Utils.nextBatchTuesday(fromDate);
+        const {start,end,dekit} = Utils.deptKind(dept)==='lnf' ? Utils.lnfBatchDatesFrom(nextStart) : Utils.batchDatesFrom(nextStart);
         const startStr=Utils.dateKey(start), endStr=Utils.dateKey(end), dekitStr=Utils.dateKey(dekit);
         const sameYear = [...allBatches, ...sorted].filter(b=>b.start_date.slice(0,4)===startStr.slice(0,4));
         const maxNum = sameYear.reduce((m,b)=>Math.max(m,parseInt((b.label||'').match(/^Cycle (\d+)\//)?.[1]||0, 10)),0);
@@ -369,8 +376,8 @@ const InitHandlers = {
       const fromDate = lastBatch?.end_date
         ? Utils.addDays(new Date(lastBatch.end_date+'T00:00:00'), 1)
         : new Date(today+'T00:00:00');
-      const nextStart = dept==='lnf' ? Utils.nextBatchMonday(fromDate) : Utils.nextBatchTuesday(fromDate);
-      const {start,end,dekit} = dept==='lnf' ? Utils.lnfBatchDatesFrom(nextStart) : Utils.batchDatesFrom(nextStart);
+      const nextStart = Utils.deptKind(dept)==='lnf' ? Utils.nextBatchMonday(fromDate) : Utils.nextBatchTuesday(fromDate);
+      const {start,end,dekit} = Utils.deptKind(dept)==='lnf' ? Utils.lnfBatchDatesFrom(nextStart) : Utils.batchDatesFrom(nextStart);
       const startStr=Utils.dateKey(start), endStr=Utils.dateKey(end), dekitStr=Utils.dateKey(dekit);
       const sameYear = [...allBatches, ...sorted].filter(b=>b.start_date.slice(0,4)===startStr.slice(0,4));
       const maxNum = sameYear.reduce((m,b)=>Math.max(m,parseInt((b.label||'').match(/^Cycle (\d+)\//)?.[1]||0, 10)),0);

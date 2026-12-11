@@ -23,7 +23,7 @@ const AuthBuilders = {
         intakeLabel=`Cycle ${parseInt(liveM[1])+1}/${liveM[2]}`;
     }
     const intakeRangeFull=bs&&be?(Utils.fmtShort(bs)+' to '+Utils.fmtShort(be)+' '+bs.getFullYear()):'';
-    const signupDeptOptions=Object.entries(Utils.DEPARTMENTS).map(([value,{label}])=>({value,label}));
+    const signupDeptOptions=Utils.openDeptOptions();
     return {
       showAuth:!s.authed, showApp:s.authed,
       isLogin:s.authMode==='login'&&!s.signupPending, isSignup:s.authMode==='signup'&&!s.signupPending,

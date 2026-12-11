@@ -147,11 +147,11 @@ const CalendarBuilders = {
 
   _buildAttendance: function(s) {
     const me=this.cur(); if(!me) return {myHistory:[],statMyPresent:0,statMyMc:0,statMyMissed:0,statMyDays:0,cycleDone:0,cycleTotal:0,cyclePct:0};
-    const isCas=this._myDept()==='cas';
+    const isCas=Utils.deptKind(this._myDept())==='cas';
     const rec=this.myRec(), status=rec.status||'pending';
     const todayD=this.baseDate(), today=Utils.dateKey(todayD);
     const activeBatch=s.batches.find(b=>b.id===me.batch_id)||s.batches[s.activeBatchIdx||0];
-    const _cTimings=(!isCas&&this._myDept()==='ops_security')?(s.me?.phase_timings||Utils.effectiveTimings(activeBatch)):null;
+    const _cTimings=(!isCas&&Utils.deptKind(this._myDept())==='ops_security')?(s.me?.phase_timings||Utils.effectiveTimings(activeBatch)):null;
     const _histBreakLabel=(_cTimings&&Utils.isBreakDinner(_cTimings))?'Dinner':'Lunch';
     const _rowBreakLabel=(r)=>Utils.resolveBreakLabel(r.dinnerMode,_cTimings?.mode_changes||[],r.date,_cTimings)==='DINNER'?'Dinner':'Lunch';
 
@@ -160,7 +160,7 @@ const CalendarBuilders = {
 
     const _exDates=s.historyExpandedDates||[];
     const _ed=f=>!!(rec.editLog||[]).some(e=>e.fields?.includes(f));
-    const _myTimings=(this._myDept()==='ops_security')?(me?.phase_timings||Utils.effectiveTimings(activeBatch)):null;
+    const _myTimings=(Utils.deptKind(this._myDept())==='ops_security')?(me?.phase_timings||Utils.effectiveTimings(activeBatch)):null;
     const _inProgress=r=>r.status==='present'&&!r.p4&&!Utils.shiftOver(r.date||today,this._myDept(),_myTimings,r.dinnerMode,s.now);
     const _todayInProg=_inProgress({...rec,status,date:today});
     const todayRow=(Utils.isReportDay(todayD,this._myDept())&&!this.isNoReport(0)&&(!activeBatch||today>=activeBatch.start_date)&&(!activeBatch||today<=activeBatch.end_date))

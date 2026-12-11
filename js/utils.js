@@ -17,7 +17,7 @@ const Utils = {
   dateKey(d){ const p=n=>String(n).padStart(2,'0'); return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); },
   addDays(d,n){ const r=new Date(d); r.setDate(r.getDate()+n); return r; },
   mondayOf(d){ const wd=d.getDay(); return this.addDays(d, wd===0?-6:1-wd); },
-  isReportDay(d, dept){ const w=d.getDay(); return dept==='lnf' ? w>=1&&w<=6 : w>=1&&w<=5; },
+  isReportDay(d, dept){ const w=d.getDay(); return this.deptKind(dept)==='lnf' ? w>=1&&w<=6 : w>=1&&w<=5; },
   _MS:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
   _WS:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
   _ML:['January','February','March','April','May','June','July','August','September','October','November','December'],
@@ -120,7 +120,7 @@ const Utils = {
     return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
   },
   effectiveTimings(batch){
-    if(!batch||batch.department!=='ops_security') return this.DEFAULT_TIMINGS;
+    if(!batch||this.deptKind(batch.department)!=='ops_security') return this.DEFAULT_TIMINGS;
     return {...this.DEFAULT_TIMINGS,...(batch.phase_timings||{})};
   },
   effectivePhaseWindow(key,timings){
@@ -143,7 +143,7 @@ const Utils = {
     if(dateKey<today) return true;
     if(dateKey>today) return false;
     const dinner=dinnerMode!=null?!!dinnerMode:this.isBreakDinner(timings);
-    const end=dept==='lnf'?'17:00':(dinner?'21:00':'18:00');
+    const end=this.deptKind(dept)==='lnf'?'17:00':(dinner?'21:00':'18:00');
     return this.hhmm(n)>=end;
   },
   isBreakDinner(timings){ return (timings||this.DEFAULT_TIMINGS).p2_open>='17:00'; },
@@ -162,7 +162,8 @@ const Utils = {
   },
 
   phaseWindow(shift,key,dept){
-    const w=dept==='cas'?this.PHASE_WINDOWS.CAS:dept==='lnf'?this.PHASE_WINDOWS.LNF:this.PHASE_WINDOWS.OFFICE;
+    const k=this.deptKind(dept);
+    const w=k==='cas'?this.PHASE_WINDOWS.CAS:k==='lnf'?this.PHASE_WINDOWS.LNF:this.PHASE_WINDOWS.OFFICE;
     return w[key]||null;
   },
   phaseInWindow(shift,key,now,dept,timings){
@@ -203,13 +204,29 @@ const Utils = {
     return {clean, error:null};
   },
 
+  // Departments come from the database (public.departments) once the app starts; these three are
+  // the fallback until then. kind = how check-ins work: 'ops_security' (4 a day, adjustable times),
+  // 'cas' (2 a day) or 'lnf' (4 a day, Saturdays, Monday cycles).
   DEPARTMENTS: {
-    ops_security: { label: 'Ops Security', short: 'OPS' },
-    cas:          { label: 'Crime Prevention', short: 'CAS' },
-    lnf:          { label: 'Logistics & Finance', short: 'LNF' },
+    ops_security: { label: 'Ops Security',        short: 'OPS', kind: 'ops_security', archived: false },
+    cas:          { label: 'Crime Prevention',    short: 'CAS', kind: 'cas',          archived: false },
+    lnf:          { label: 'Logistics & Finance', short: 'LNF', kind: 'lnf',          archived: false },
+  },
+  BUILTIN_DEPTS: ['ops_security', 'cas', 'lnf'],
+  setDepartments(rows) {
+    if(!Array.isArray(rows) || !rows.length) return;
+    const next = {};
+    rows.slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0)).forEach(r => {
+      next[r.slug] = { label: r.label, short: r.short_code, kind: r.kind, archived: !!r.archived_at, sort: r.sort_order||0 };
+    });
+    this.DEPARTMENTS = next;
   },
   deptLabel(dept) { return this.DEPARTMENTS[dept]?.label || dept || ''; },
-  deptShort(dept) { return this.DEPARTMENTS[dept]?.short || 'OPS'; },
+  deptShort(dept) { return this.DEPARTMENTS[dept]?.short || (dept ? String(dept).slice(0,3).toUpperCase() : 'OPS'); },
+  deptKind(dept)  { return this.DEPARTMENTS[dept]?.kind || dept || 'ops_security'; },
+  isBuiltinDept(dept) { return this.BUILTIN_DEPTS.includes(dept); },
+  // Departments open to new people (sign-up, moves), in display order
+  openDeptOptions(exclude) { return Object.entries(this.DEPARTMENTS).filter(([v,d])=>!d.archived&&v!==exclude).map(([value,d])=>({value,label:d.label})); },
   avatarStyle(av) { return av ? `background-image:url("${av.replace(/\\/g,'%5C').replace(/"/g,'%22').replace(/\)/g,'%29')}");background-size:cover;background-position:center;color:transparent;` : ''; },
   filterByIds(obj, idSet) { return Object.fromEntries(Object.entries(obj).filter(([id])=>idSet.has(id))); },
 };

@@ -14,7 +14,7 @@ const AdminPeople = {
       confirmRejectLabel:s.rejectSignupSaving?'Declining…':'Confirm decline',
       isMoving:s.moveSignupId===r.id,onOpenMove:self.openMoveSignup(r.id),
       moveDeptVal:s.moveSignupId===r.id?(s.moveSignupDept||''):'',
-      moveDeptOptions:Object.entries(Utils.DEPARTMENTS).filter(([v])=>v!==r.department).map(([value,{label}])=>({value,label})),
+      moveDeptOptions:Utils.openDeptOptions(r.department),
       onMoveDept:self.onMoveSignupDept,onConfirmMove:self.confirmMoveSignup,onCancelMove:self.cancelMoveSignup,
       confirmMoveLabel:s.moveSignupSaving?'Moving…':'Move Request',
       moveBtnOpacity:(s.moveSignupId===r.id&&s.moveSignupDept&&!s.moveSignupSaving)?1:0.55,
