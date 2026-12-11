@@ -14,18 +14,30 @@ The rules the app follows. Keep new screens and changes to them. Values live in 
 | `--green` | #1a7a50 | Present, success |
 | `--red` | #b0342a | Absent, errors, destructive actions |
 | `--amber-text` | #8f5c10 | Warning text (late, pending notes) |
-| `--amber-solid` | #9a6512 | Background behind white text (late Locate Me) |
-| `--whatsapp` | #1a7f4b | WhatsApp actions only |
+| `--amber-solid` | #9a6512 | Warning dots and the late step marker. Never a main button |
+| `--whatsapp` | #1a7f4b | The WhatsApp logo tile only. WhatsApp buttons are blue like every other main button |
 
 - Text must reach 4.5:1 against its background. Check gradients against their lightest stop.
 - Don't type new hex colours for text. Use a token.
 
 ## Text
 
-- 12px (`--fs-label`) is the floor, for labels and badges. 13px (`--fs-small`) for anything people need to read.
-- Inputs and search boxes use 16px text so iPhones don't zoom in on focus.
-- Capitalisation: Title Case for screen titles, nav tabs, section headings, buttons and tabs. Sentence case for body text, hints, errors, toasts and empty states. Keep PNSmen, SPF, DHQ, GPS and NRIC as written.
-- The same action uses the same words everywhere ("Check In", never "Clock In").
+- Seven sizes only: 12 (labels, badges), 13 (body, row text), 15 (main buttons, intros, emphasis), 18 (screen and sheet titles), 24 (stat numbers, page headings), 28 (login hero), 48 (clock, meal count).
+- Every input, select and textarea uses 16px text so iPhones don't zoom in on focus. 16px is for text boxes only.
+- Monospace (IBM Plex Mono) only for the clock, times of day and contact numbers. Everything else is IBM Plex Sans; numbers that line up use `font-variant-numeric:tabular-nums`.
+- Capitalisation: Title Case for screen titles, nav tabs, section headings, field labels, stat labels, buttons and tabs. Sentence case for body text, hints, errors, toasts and empty states. Keep SPF, DHQ, GPS, MC and NRIC as written.
+- Section headings inside cards are small caps eyebrows (`.text-label`). Field labels are never all caps: they use `.text-field-label` above the field. Placeholders give an example, not the label.
+
+## Words
+
+| Use | Not |
+|---|---|
+| Reservist | PNSmen, Res |
+| Admin (the role on labels, badges, headings) | Supervisor. In sentences to reservists, "your supervisor" means the person in charge and stays |
+| Leave (tab, button, form); MC is a leave type | Absence |
+| Check In (button), Check-In (tab, noun), Check Out, check-out (noun in a sentence) | Clock In, Sign In |
+| Personnel (People sub-tab) | Roster (that is the bottom tab) |
+| Present, Leave, Absent, Pending, Total (stat labels everywhere) | Checked in, Logged, MC / Leave |
 
 ## Corners
 
@@ -37,11 +49,12 @@ Every button uses one of these classes. The class sets the visible height. The t
 
 | Class | Height | Use |
 |---|---|---|
-| `b-lg` | 48px | Full-width main buttons: Locate Me, Submit Request, Log In, Request Absence, Check Again, Log Out |
-| `b-md` | 40px | Buttons inside rows, cards and the admin header: note, Absent, Edit, Approve/Decline, Bulk, +, Cycle, Go, day arrows |
+| `b-lg` | 48px | Full-width main buttons: Locate Me, Submit Request, Log In, Request Leave, Check Again, Log Out. 12px corners, 15px semibold, blue (department colour) |
+| `b-md` | 40px | Buttons inside rows, cards and the admin header: note, Absent, Edit, Approve/Decline, Bulk, +, Cycle, day arrows. 8px corners, 13px semibold |
 | `b-sm` | 32px | Filter chips, sort and mark buttons, tabs, Excel, Prev/Next |
 
-- Add `b-icon` for square icon-only buttons (40×40 or 32×32).
+- Add `b-icon` for square icon-only buttons (40×40 or 32×32), and only where the icon is universal (+, arrows, note). Anything else gets a text label (Reset Password, Remove).
+- One main colour: blue (or the department colour). Red only for destructive actions. No navy, amber or green main buttons.
 - Use `hit44` for text links that need a touch area but no box (Rename Cycle, Forgot Password?).
 - Buttons side by side in a row are the same size class.
 
@@ -54,7 +67,10 @@ Every button uses one of these classes. The class sets the visible height. The t
 
 ## Layout
 
-- Check every screen at 390px and 320px. Nothing may scroll sideways. Names may shorten with … but must not drop to one or two letters. Move buttons to their own line instead.
+- Admin header: one sticky row with the cycle picker (and the department picker for Masters). Pick a date by tapping the date in the day bar.
+- One search per screen.
+
+- Check every screen at 430px, 375px and 320px. Nothing may scroll sideways. Names may shorten with … but must not drop to one or two letters. Move buttons to their own line instead.
 - No box inside a box. Separate sections inside a card with a 1px divider.
 - No coloured stripes (`border-left` thicker than 1px) on rows, cards or callouts. Status is shown with a pill.
 - Respect reduced motion. Spinners pulse instead of spin, and nothing slides.

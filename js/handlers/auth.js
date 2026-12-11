@@ -172,7 +172,7 @@ const AuthHandlers = {
       {id:'d4',name:'Lim Hui Ying',contact:'9000 0004',role:'reservist',batch_id:'demo-batch',is_active:true},
       {id:'d5',name:'Brandon Yeo',contact:'9000 0005',role:'reservist',batch_id:'demo-batch',is_active:true},
     ];
-    this.setState({authed:true,role:'admin',tab:'overview',demo:true,currentUserId:'demo-admin',me:{id:'demo-admin',name:'Supervisor',role:'admin'},personnel,batches:[batch],activeBatchIdx:0,attendance:{'d2':{status:'present',p1:'08:24',p1dist:32},'d3':{status:'present',p1:'08:31',p1dist:48},'d5':{status:'mc',p1:null}},noReportDays:new Set(),history:[],authError:'',accountDeleted:false});
+    this.setState({authed:true,role:'admin',tab:'overview',demo:true,currentUserId:'demo-admin',me:{id:'demo-admin',name:'Admin',role:'admin'},personnel,batches:[batch],activeBatchIdx:0,attendance:{'d2':{status:'present',p1:'08:24',p1dist:32},'d3':{status:'present',p1:'08:31',p1dist:48},'d5':{status:'mc',p1:null}},noReportDays:new Set(),history:[],authError:'',accountDeleted:false});
   },
 
   onLoginContact:  function(e) { this.setState({loginContact:e.target.value}); },

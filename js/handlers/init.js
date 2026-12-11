@@ -219,11 +219,11 @@ const InitHandlers = {
         if(row.status !== 'pending'){
           this.setState(s=>({myPendingRequests:s.myPendingRequests.filter(r=>r.id!==row.id)}));
           if(row.status === 'rejected'){
-            this._toast('Your absence request was declined.');
+            this._toast('Your leave request was declined.');
             DB.leaves.myHistory(me.id).then(hist=>this.setState({myLeaveHistory:hist,myLeaveHistoryLoaded:true})).catch(()=>{});
           }
           if(row.status === 'approved'){
-            this._toast('Your absence request was approved.');
+            this._toast('Your leave request was approved.');
             const att = await DB.attendance.getForDate(Utils.dateKey(this.baseDate())).catch(()=>this.state.attendance);
             this.setState({attendance:att});
             DB.leaves.myHistory(me.id).then(hist=>this.setState({myLeaveHistory:hist,myLeaveHistoryLoaded:true})).catch(()=>{});

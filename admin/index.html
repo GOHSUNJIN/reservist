@@ -220,7 +220,7 @@ h1.login-heading{margin:0 0 6px;}h1.h-title{margin:0;}
     <div class="fg-row"><span class="fg-pill" style="background:#edf2f7;color:#4a5568;">Cycle</span><span class="fg-desc">Reporting cycle creation, activation and no-report days</span></div>
     <div class="fg-row"><span class="fg-pill" style="background:#f0f2f7;color:#2d3748;">Export</span><span class="fg-desc">Excel or print reports that were generated</span></div>
     <div class="fg-row"><span class="fg-pill" style="background:#fdf0e9;color:#a34a1b;">Account</span><span class="fg-desc">Profile name, password or photo changes</span></div>
-    <div class="fg-row"><span class="fg-pill" style="background:#f7e4e1;color:var(--red);">Admin</span><span class="fg-desc">Supervisor accounts added, promoted or demoted</span></div>
+    <div class="fg-row"><span class="fg-pill" style="background:#f7e4e1;color:var(--red);">Admin</span><span class="fg-desc">Admin accounts added, promoted or demoted</span></div>
   </div>
 </div>
 
@@ -450,7 +450,7 @@ const ACTIONS = {
   'batch.activated':'Activated cycle','batch.label_edited':'Edited cycle label',
   'batch.broadcast_updated':'Updated cycle notice','batch.no_report_toggled':'Toggled no-report day',
   'batch.no_report_bulk':'Bulk added no-report days',
-  'admin.added':'Added supervisor','admin.demoted':'Demoted supervisor','admin.promoted':'Promoted to supervisor',
+  'admin.added':'Added admin','admin.demoted':'Demoted admin','admin.promoted':'Promoted to admin',
   'export.excel':'Exported Excel report','export.print':'Generated print report',
   'export.person_history':'Exported person history',
   'account.name_changed':'Changed display name','account.password_changed':'Changed password',
@@ -1005,9 +1005,9 @@ function buildActionText(ev){
     }
     case 'personnel.bulk_deleted':   return m.count?`Permanently deleted ${m.count} record${m.count!==1?'s':''}`:'Bulk permanently deleted records';
     case 'personnel.password_reset': return tn?`Reset ${tn}'s password`:'Reset password';
-    case 'admin.added':              return tn?`Added ${tn} as supervisor`:'Added supervisor';
-    case 'admin.demoted':            return tn?`Demoted ${tn}`:'Demoted supervisor';
-    case 'admin.promoted':           return tn?`Promoted ${tn} to supervisor`:'Promoted to supervisor';
+    case 'admin.added':              return tn?`Added ${tn} as admin`:'Added admin';
+    case 'admin.demoted':            return tn?`Demoted ${tn}`:'Demoted admin';
+    case 'admin.promoted':           return tn?`Promoted ${tn} to admin`:'Promoted to admin';
     case 'batch.created':            return tn?`Created cycle ${tn}`:'Created reporting cycle';
     case 'batch.deleted':            return tn?`Deleted cycle ${tn}`:'Deleted reporting cycle';
     case 'batch.activated':          return 'Activated reporting cycle';

@@ -284,15 +284,15 @@ const AdminPeople = {
         const rows=[];
         if(st){
           const ping=st.last_ping?new Date(st.last_ping).getTime():0;
-          rows.push({label:'Keep-alive', value:ping?fmt(st.last_ping):'Never', ok:ping&&now-ping<2.5*day, hint:'Runs daily from Vercel so the free database never pauses.'});
+          rows.push({label:'Keep-Alive', value:ping?fmt(st.last_ping):'Never', ok:ping&&now-ping<2.5*day, hint:'Runs daily from Vercel so the free database never pauses.'});
           const bk=st.last_backup?new Date(st.last_backup).getTime():0;
-          rows.push({label:'Last backup', value:bk?fmt(st.last_backup)+' · '+(st.backups||0)+' kept':'None yet', ok:bk&&now-bk<8.5*day, hint:'Taken weekly; the newest 8 are kept.'});
+          rows.push({label:'Last Backup', value:bk?fmt(st.last_backup)+' · '+(st.backups||0)+' kept':'None yet', ok:bk&&now-bk<8.5*day, hint:'Taken weekly; the newest 8 are kept.'});
           const hu=st.holidays_until?new Date(st.holidays_until+'T00:00:00').getTime():0;
-          rows.push({label:'Holidays known until', value:hu?Utils.fmtShort(new Date(st.holidays_until+'T00:00:00'))+' '+st.holidays_until.slice(0,4):'None', ok:hu&&hu-now>180*day, hint:'Filled in automatically when admins use the app.'});
+          rows.push({label:'Holidays Known Until', value:hu?Utils.fmtShort(new Date(st.holidays_until+'T00:00:00'))+' '+st.holidays_until.slice(0,4):'None', ok:hu&&hu-now>180*day, hint:'Filled in automatically when admins use the app.'});
           const need=['auto-mark-absent','deactivate-expired-personnel','monthly-data-cleanup','weekly-backup'];
           const have=Array.isArray(st.jobs)?st.jobs:null;
           const missing=have?need.filter(j=>!have.includes(j)):[];
-          rows.push({label:'Nightly jobs', value:have===null?'Unknown':(missing.length?missing.length+' missing':'All 4 running'), ok:have!==null&&!missing.length, hint:missing.length?'Missing: '+missing.join(', '):'Auto-absent, end-of-cycle, monthly clean-up, weekly backup.'});
+          rows.push({label:'Nightly Jobs', value:have===null?'Unknown':(missing.length?missing.length+' missing':'All 4 running'), ok:have!==null&&!missing.length, hint:missing.length?'Missing: '+missing.join(', '):'Auto-absent, end-of-cycle, monthly clean-up, weekly backup.'});
           rows.push({label:'Masters', value:String(st.masters||0), ok:(st.masters||0)>=2, hint:'Keep at least 2 so admins can always be managed.'});
         }
         const health=rows.map(r=>({...r, dotColor:r.ok?PAL.green:PAL.amberSolid, valueColor:r.ok?PAL.ink:PAL.amberText}));
@@ -315,21 +315,21 @@ const AdminPeople = {
         const mk=(key,label,hint,opts={})=>({key,label,hint,value:f[key]||'',onInput:self.onInfoField(key),multiline:!!opts.multiline,notMultiline:!opts.multiline,placeholder:opts.placeholder||'',inputmode:opts.inputmode||'text'});
         return {
           infoFieldsBrief:[
-            mk('role_title','Role title','Shown at the top of the Info tab.',{placeholder:'Ops Security'}),
-            mk('shift_window','Shift times','Leave blank to show the times from Phase Timings.',{placeholder:'e.g. 0900 to 1800'}),
-            mk('report_location','Reporting location','',{placeholder:'Bedok DHQ Canteen'}),
-            mk('report_days','Reporting days','',{placeholder:'Monday to Friday'}),
+            mk('role_title','Role Title','Shown at the top of the Info tab.',{placeholder:'Ops Security'}),
+            mk('shift_window','Shift Times','Leave blank to show the times from Phase Timings.',{placeholder:'e.g. 0900 to 1800'}),
+            mk('report_location','Reporting Location','',{placeholder:'Bedok DHQ Canteen'}),
+            mk('report_days','Reporting Days','',{placeholder:'Monday to Friday'}),
             mk('attire','Attire','',{placeholder:'Civilian'}),
             mk('transport','Transport','Optional. Shown under attire.',{placeholder:'e.g. 5 min walk from Bedok MRT Exit B'}),
-            mk('group_chat_link','Group chat link','WhatsApp or Telegram invite link. Shows a Message Group Chat button.',{placeholder:'https://chat.whatsapp.com/…',inputmode:'url'}),
+            mk('group_chat_link','Group Chat Link','WhatsApp or Telegram invite link. Adds a Message Group Chat button to the Info tab.',{placeholder:'https://chat.whatsapp.com/…',inputmode:'url'}),
             mk('duties','Duties','One per line.',{multiline:true}),
-            mk('dekit_steps','Dekit day steps','One per line.',{multiline:true}),
+            mk('dekit_steps','Dekit Day Steps','One per line.',{multiline:true}),
           ],
           infoFieldsHq:[
-            mk('hq_name','HQ name','Used in check-in messages.',{placeholder:'Bedok DHQ'}),
+            mk('hq_name','HQ Name','Used in check-in messages.',{placeholder:'Bedok DHQ'}),
             mk('hq_lat','Latitude','',{placeholder:'1.332572',inputmode:'decimal'}),
             mk('hq_lon','Longitude','',{placeholder:'103.937189',inputmode:'decimal'}),
-            mk('hq_range_m','Check-in range (m)','How close reservists must be to check in. 50 to 2000.',{placeholder:'250',inputmode:'numeric'}),
+            mk('hq_range_m','Check-In Range (m)','How close reservists must be to check in. 50 to 2000.',{placeholder:'250',inputmode:'numeric'}),
           ],
         };
       })(),

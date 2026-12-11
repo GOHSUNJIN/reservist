@@ -56,7 +56,7 @@ const CalendarBuilders = {
       if(futureLeave){
         const isMc=futureLeave.type==='mc';
         if(futureLeave.status==='approved')
-          return {label:isMc?'MC Approved':'Leave Approved',sub:isMc?'Sick leave approved for this day':'Absence approved for this day',color:PAL.amberText,bg:'#f7efdc'};
+          return {label:isMc?'MC Approved':'Leave Approved',sub:isMc?'Sick leave approved for this day':'Leave approved for this day',color:PAL.amberText,bg:'#f7efdc'};
         return {label:isMc?'MC Submitted':'Leave Submitted',sub:'Awaiting admin approval',color:PAL.amberText,bg:'#fdf6e9'};
       }
       return {label:'Upcoming',sub:'Reporting day',color:PAL.ink2,bg:'#eceef2'};

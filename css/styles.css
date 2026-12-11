@@ -52,7 +52,7 @@ button:active{transform:scale(.97);transition:transform .08s;}
 .section-label{font-size:var(--fs-label);font-weight:600;color:var(--muted);letter-spacing:.06em;}
 
 /* ── Mono stat numbers ────────────────────────────────────────────────────── */
-.mono-num{font-family:'IBM Plex Mono',monospace;font-size:24px;font-weight:600;}
+.mono-num{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums;}
 
 /* ── White card panels ────────────────────────────────────────────────────── */
 .card{background:#fff;border:1px solid #e3e6ec;border-radius:var(--r-lg);box-shadow:0 1px 4px rgba(20,30,50,.04);}
@@ -65,10 +65,10 @@ button:active{transform:scale(.97);transition:transform .08s;}
 .field{width:100%;padding:11px 13px;border:1px solid #d4d9e2;border-radius:var(--r-sm);font-size:16px;background:#fff;outline:none;transition:border-color .15s,box-shadow .15s;}
 
 /* ── Info card detail row ─────────────────────────────────────────────────── */
-.detail-row{padding:13px 16px;display:flex;justify-content:space-between;font-size:13.5px;border-bottom:1px solid #f2f4f7;}
+.detail-row{padding:13px 16px;display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid #f2f4f7;}
 
 /* ── WhatsApp share link ──────────────────────────────────────────────────── */
-.wa-link{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:9px 14px;background:var(--whatsapp);color:#fff;border-radius:var(--r-sm);font-size:13px;font-weight:600;text-decoration:none;}
+.wa-link{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:9px 14px;background:var(--blue);color:#fff;border-radius:var(--r-sm);font-size:13px;font-weight:600;text-decoration:none;}
 
 /* ── Desktop-only elements ─────────────────────────────────────────────────── */
 @media (max-width: 640px) { .log-print-btn { display: none !important; } }
@@ -90,7 +90,7 @@ button:active{transform:scale(.97);transition:transform .08s;}
 .text-muted          { font-size:var(--fs-small);color:var(--muted); }
 .text-body           { font-size:13px;color:var(--ink-2);line-height:1.55; }
 .text-title          { font-size:16px;font-weight:700;color:var(--ink); }
-.text-title-lg       { font-size:17px;font-weight:700;color:var(--ink); }
+.text-title-lg       { font-size:18px;font-weight:700;color:var(--ink); }
 
 /* Buttons */
 
@@ -109,10 +109,10 @@ button:active{transform:scale(.97);transition:transform .08s;}
 .border-bottom       { border-bottom:1px solid #f2f4f7; }
 
 /* Typography */
-.text-strong         { font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:5px; }
+.text-strong         { font-size:13px;font-weight:600;color:var(--ink);margin-bottom:5px; }
 .text-body-bold      { font-size:13px;font-weight:600;color:var(--ink); }
 .text-caption        { font-size:var(--fs-label);color:var(--muted);font-weight:700;letter-spacing:.06em;margin-bottom:2px; }
-.text-sub            { font-size:14px;font-weight:600;color:var(--ink-2);margin-bottom:4px; }
+.text-sub            { font-size:15px;font-weight:600;color:var(--ink-2);margin-bottom:4px; }
 .text-micro          { font-size:var(--fs-small);color:var(--muted);margin-top:1px; }
 .text-field-label    { display:block;font-size:13px;font-weight:600;color:#36404f;margin-bottom:7px; }
 .text-tag            { font-size:var(--fs-label);font-weight:600;color:var(--muted);letter-spacing:.06em;margin-bottom:6px; }
@@ -166,12 +166,17 @@ button,[role=button]{touch-action:manipulation;}
 .admin-bar{position:sticky;top:0;z-index:7;display:flex;align-items:center;gap:6px;height:var(--admin-bar-h);margin:-10px -18px 4px;padding:8px 18px;background:#f6f7f9;box-sizing:border-box;}
 .admin-bar-cycle{flex:1;min-width:0;display:flex;align-items:center;gap:7px;height:var(--btn-md);padding:0 10px;background:#fff;border:1px solid #d4d9e2;border-radius:var(--r-md);cursor:pointer;-webkit-appearance:none;text-align:left;}
 .admin-bar-range{font-size:var(--fs-label);color:var(--muted);font-family:'IBM Plex Mono',monospace;white-space:nowrap;}
-.admin-bar-date{flex:0 0 auto;width:136px;height:var(--btn-md);padding:0 8px;border:1px solid #d4d9e2;border-radius:var(--r-sm);font-size:13px;background:#fff;color:#36404f;box-sizing:border-box;outline:none;}
-.admin-bar-go{flex:0 0 auto;height:var(--btn-md);padding:0 12px;background:#fff;border:1px solid #d4d9e2;border-radius:var(--r-sm);font-size:13px;font-weight:600;color:#36404f;cursor:pointer;-webkit-appearance:none;}
+.admin-bar-dept{position:relative;flex:0 1 auto;min-width:0;max-width:52%;display:flex;align-items:center;gap:6px;height:var(--btn-md);padding:0 10px;border:1px solid #d4d9e2;border-radius:var(--r-md);background:#fff;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;}
+.admin-bar-dept select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;-webkit-appearance:none;appearance:none;}
+.admin-bar-dept:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(47,95,208,.15);}
+.day-bar-date{position:relative;flex:1;min-width:0;text-align:center;cursor:pointer;border-radius:var(--r-sm);padding:2px 0;}
+.day-bar-date input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;border:0;-webkit-appearance:none;appearance:none;}
+.day-bar-date:focus-within{outline:2px solid var(--blue-on-dark);outline-offset:2px;}
+.day-bar-date input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;}
 .day-bar{position:sticky;top:var(--admin-bar-h);z-index:6;height:var(--day-bar-h);box-sizing:border-box;background:#131a27;border-radius:var(--r-md);padding:5px 8px;color:#fff;display:flex;align-items:center;gap:8px;margin-bottom:10px;box-shadow:-18px 0 0 #f6f7f9,18px 0 0 #f6f7f9;}
 .tab-sticky{position:sticky;top:calc(var(--admin-bar-h) + var(--day-bar-h));z-index:5;background:#f6f7f9;margin:0 -18px 6px;padding:0 18px 4px;}
 .tab-sticky.no-day{top:var(--admin-bar-h);}
-@media (max-width:359px){.admin-bar{gap:5px;}.admin-bar-cycle{padding:0 8px;gap:4px;}.admin-bar-cycle svg{display:none;}.admin-bar-date{width:112px;padding:0 6px;}.admin-bar-go{padding:0 9px;}}
+@media (max-width:359px){.admin-bar{gap:6px;}.admin-bar-cycle{padding:0 8px;}}
 
 /* ── Roster status: one pill; the native dropdown sits invisibly on top of it ── */
 .status-pill{position:relative;flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:var(--r-pill);font-size:var(--fs-label);font-weight:700;white-space:nowrap;cursor:pointer;}
@@ -224,5 +229,15 @@ button,[role=button]{touch-action:manipulation;}
 .btn-icon svg,.btn-circle svg{width:16px;height:16px;}
 .btn-dismiss{position:relative;width:28px;height:28px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:0;border:none;border-radius:50%;background:none;cursor:pointer;}
 .btn-icon::after,.btn-circle::after,.btn-dismiss::after{content:'';position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);}
-/* Overview stat bar at 320px: keep each label on one line */
-@media (max-width:359px){.stat-bar>div{padding-left:2px!important;padding-right:2px!important;}.stat-bar>div>div+div{font-size:var(--fs-label)!important;white-space:nowrap;}}
+/* One stat row everywhere (Overview, Attendance, Meal): sans numbers, Title Case labels on one line */
+.stat-row{display:flex;}
+.stat-cell{flex:1;min-width:0;padding:14px 4px;text-align:center;border-right:1px solid #f2f4f7;}
+.stat-cell:last-child{border-right:0;}
+.stat-num{font-size:24px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
+.stat-lbl{font-size:var(--fs-small);color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* One button system. Main buttons (b-lg): 12px corners, 15px semibold. Row buttons (b-md): 8px corners, 13px semibold.
+   Buttons with no size of their own get 13px instead of the browser's 13.33px. */
+button{font-size:13px;}
+.b-lg{border-radius:var(--r-md)!important;font-size:15px!important;font-weight:600!important;}
+.b-md{border-radius:var(--r-sm)!important;font-size:13px!important;font-weight:600!important;}

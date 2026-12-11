@@ -113,7 +113,7 @@ const BriefingsBuilders = {
       dekitItems:((Array.isArray(this._ds('dekit_steps'))&&this._ds('dekit_steps').length)?this._ds('dekit_steps'):[
         'Confirm your meal allowance entitlement count with the Manpower Officer.',
         'Bring hardcopies of any MCs taken.',
-        'Update the Manpower Officer in charge once all PNSmen have arrived.',
+        'Update the Manpower Officer in charge once all reservists have arrived.',
       ]).map((text,i)=>({n:String(i+1),text})),
       cycleDayLabel, cycleProgressPct, showCycleProgress,
       infoDekitCountdown, showInfoDekitCountdown,

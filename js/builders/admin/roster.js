@@ -330,7 +330,7 @@ const AdminRoster = {
       viewDateLabel, viewDateSub, viewIsToday, viewNotToday:!viewIsToday,
       viewShowReporting, viewNoReporting, viewNoRepReason,
       viewRoster, viewRosterEmpty:viewRoster.length===0, vPresent, vMc, vThirdVal, vThirdLabel, vThirdColor, vTotal,
-      vPresentLabel:'Checked in',
+      vPresentLabel:'Present',
       viewListHeader, viewPercentText, viewPercentColor,
       showBatchSummary, batchSummaryAvg, batchSummaryBelow, batchSummaryColor,
       rosterSort:s.rosterSort,

@@ -179,8 +179,12 @@ const BatchHandlers = {
 
   onBatchJumpDate: function(e) { this.setState({batchJumpDate:e.target.value}); },
 
-  jumpToDate: async function() {
-    const {batchJumpDate, demo}=this.state;
+  // Tapping the date in the day bar opens the phone's date picker; picking a day jumps straight there.
+  onDayPick: function(e) { const v=e&&e.target&&e.target.value; if(v) this.jumpToDate(v); },
+
+  jumpToDate: async function(pick) {
+    const batchJumpDate=(typeof pick==='string'&&pick)||this.state.batchJumpDate;
+    const {demo}=this.state;
     if(!batchJumpDate) return;
     this.setState({batchLoading:true});
     let batches=this.state.batches;

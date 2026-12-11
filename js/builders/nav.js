@@ -9,10 +9,10 @@ const NavBuilders = {
     return {
       isReservist:s.role==='reservist', isAdmin:s.role==='admin', isMaster:s.isMaster||false, isAdminOnly:s.role==='admin'&&!(s.isMaster||false),
       headerChipClick:this.headerChipClick, logout:this.logout, askLogout:this.askLogout, cancelLogout:this.cancelLogout, logoutConfirmOpen:s.logoutConfirmOpen||false, logoutConfirmClosed:!(s.logoutConfirmOpen||false),
-      userName:s.role==='admin'?(me?.name||'Supervisor'):(me?.name||''),
-      userInitials:s.role==='admin'?(me?.name?Utils.initials(me.name):'SV'):Utils.initials(me?.name||''),
+      userName:s.role==='admin'?(me?.name||'Admin'):(me?.name||''),
+      userInitials:s.role==='admin'?(me?.name?Utils.initials(me.name):'AD'):Utils.initials(me?.name||''),
       tabTitle:TITLES[s.tab]||'',
-      headerKicker:(()=>{const dl=Utils.deptLabel(this._myDept());return s.isMaster?'Master, '+dl:s.role==='admin'?'Admin, '+dl:dl+', PNSmen';})(),
+      headerKicker:(()=>{const dl=Utils.deptLabel(this._myDept());return s.isMaster?'Master, '+dl:s.role==='admin'?'Admin, '+dl:'Reservist, '+dl;})(),
       goCheckin:this.go('checkin'), goBriefings:this.go('briefings'), goLeave:this.goLeave, goAttendance:this.go('attendance'), goMeal:this.goMeal,
       goOverview:()=>{ this.setState({tab:'overview'}); setTimeout(()=>this.loadRosterAvatars(),0); this._scrollTop(); },
       goRoster:()=>{ this.setState({tab:'roster'}); setTimeout(()=>this.loadRosterAvatars(),0); this._scrollTop(); },
