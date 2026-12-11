@@ -37,9 +37,11 @@ button{-webkit-appearance:none;}
 .row-item{padding:12px 16px;border-bottom:1px solid #f2f4f7;display:flex;align-items:center;gap:12px;}
 
 /* ── Bottom navigation ────────────────────────────────────────────────────── */
-.nav-btn{flex:1 1 auto;min-width:0;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 2px 6px;transition:color .15s;}
+.nav-btn{flex:1 1 0;min-width:0;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 2px 6px;transition:color .15s;}
 .nav-btn-pill{display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 2px 4px;border-radius:var(--r-md);transition:background .2s;width:100%;max-width:72px;box-sizing:border-box;}
 .nav-btn span{font-size:var(--fs-label);font-weight:600;white-space:nowrap;}
+/* Tabs are equal width so the middle tab sits in the centre. Every highlight is 76px, wide enough for Attendance even when a 320px tab is narrower. */
+.nav-btn-pill{width:76px!important;max-width:none!important;padding:5px 0 4px!important;flex:0 0 auto;}
 
 /* ── Input & select focus ─────────────────────────────────────────────────── */
 input:focus,select:focus{border-color:#2f5fd0 !important;box-shadow:0 0 0 3px rgba(47,95,208,.12);outline:none;}
